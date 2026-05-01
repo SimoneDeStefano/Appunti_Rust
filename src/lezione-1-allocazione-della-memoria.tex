@@ -1,0 +1,929 @@
+    \Obiettivi{
+        \begin{itemize}
+            \item Comprendere lo spazio di indirizzamento virtuale
+            \item Conoscere la differenza tra stack e heap
+            \item Saper spiegare perché i puntatori sono pericolosi
+            \item Conoscere quali bug tipici nascono in C/C++
+            \item Spiegare perché Rust introduce i concetti di possesso, prestito, smart pointer
+        \end{itemize}
+    }
+
+    \domanda{Perché studiare come è organizzata la memoria?}
+
+    \begin{rustbox}[Esempio accesso illecito alla memoria in C]
+        int *p = (int*)malloc(sizeof(int));
+        free(p);
+        *p = 5;
+    \end{rustbox}
+
+    Questo codice contiene un bug chiamato \emph{Use-After-Free}, ovvero si accede alla memoria dopo averla liberata.
+    Prima allochiamo 4byte nello heap, e \emph{p} contiene l'indirizzo di quella zona di memoria.Una volta rilasciata quella zona di memoria non appartiene più
+    al programma.
+    A run-time il comportamento del programma è \emph{undefined behavior}, ovvero non sappiamo cosa succede dopo la free, può succedere di tutto.
+
+    Nei nostri calcolatori i programmi vivono dentro dei file (e.g.\ file.exe), un programma per essere eseguito deve essere caricato in RAM,
+    un modulo del sistema operativo chiamato \emph{loader} si occupa di trasferire dal disco alla RAM il contenuto del file eseguibile.
+    Questo loader guarda nel eseguibile e vede se il programma ha bisogno di alcune DLL(librerie a caricamento dinamico) e nel caso le carica e altre cose
+    di cui può avere bisogno.
+    Una volta che il programma è in memoria può essere eseguito, il S.O crea un thread che è deputato a eseguire le istruzioni
+    una dopo l'altra.Questo thread non esegue per sempre perchè il S.O tipicamente gli lascia fare qualcosa per un breve periodo tipo
+    10ms poi lo stoppa, e va avanti con altri processi, questo ci permette di avere sul PC molti programmi aperti insieme.
+    Il processore preleva dalla memoria, una alla volta, le istruzioni macchina del programma e provvede a eseguirle.
+    Nel momento in cui la singola istruzione viene portata al interno della CPU questa determina una serie di conseguenze
+    alcune sono interne alla CPU stessa, altre sono esterne.
+    Il modello base di esecuzione prevede l'alternarsi di 3 fasi:
+    \begin{itemize}
+        \item \emph{Fetch} - Un'istruzione viene trasferita dalla memoria all'interno del processore
+        \item \emph{Decode} - Vede l'istruzione e la trasforma in comandi da eseguire
+        \item \emph{Execute} - I comandi vengono eseguiti
+    \end{itemize}
+    Le architetture moderne sono Pipelined, mentre fa fetch, decodifica l'istruzione del giro prima e cosi via.
+
+    \subsection{Spazio di indirizzamento virtuale}\label{subsec:spazio-di-indirizzamento-virtuale}
+
+    L'esecuzione di un programma avviene nel suo spazio di indirizzamento, è
+    l'insieme di tutti gli indirizzi di memoria virtuale che un processo può utilizzare durante la sua esecuzione.
+    È la mappa della memoria che il sistema operativo mette a disposizione di ciascun processo.
+    Ogni processo vede un proprio spazio di indirizzi(contiguo e privato) come se avesse tutta la memoria per se, questi sono
+    indirizzi virtuali.
+    Il sistema operativo, tramite la \textbf{MMU} (\textit{Memory Management Unit}), traduce gli indirizzi virtuali in indirizzi fisici reali.
+    Questa traduzione garantisce che programmi diversi tra loro in esecuzione non interferiscano tra loro(\emph{Isolamento}), e permette
+    di scrivere programmi che manipolano dati più grossi dell'effettiva memoria fisica.
+
+    Un processo può avere uno spazio di indirizzamento molto grande anche se la RAM disponibile è più piccola, grazie a:
+
+    \begin{itemize}
+        \item virtual memory
+        \item paging
+        \item swapping
+        \item demand paging
+    \end{itemize}
+
+    Lo spazio di indirizzamento è così formato:
+    \begin{center}
+        \begin{tikzpicture}[
+            font=\ttfamily,
+            box/.style={draw, minimum width=8cm, align=center},
+            note/.style={anchor=west, align=left}
+        ]
+
+% Titoli alto/basso
+            \node[anchor=west] at (-0.2,11.3) {\Large Indirizzo alto};
+
+% Contenitore esterno
+            \draw (0,0) rectangle (8,10.8);
+
+% Sezioni principali
+            \draw (0,8.8) -- (8,8.8);   % sotto kernel
+            \draw (0,4.1) -- (8,4.1);   % sopra BSS
+            \draw (0,2.8) -- (8,2.8);   % sopra Data
+            \draw (0,1.4) -- (8,1.4);   % sopra Text
+
+% Testi interni
+            \node at (4,9.8) {\textbf{Kernel Space}};
+
+            \node at (4,7.9) {\textbf{Stack}};
+            \node at (4,7.2) {$\downarrow$};
+
+            \node at (4,6.1) {(spazio libero)};
+            \node at (4,5.4) {$\uparrow$};
+
+            \node at (4,4.7) {\textbf{Heap}};
+
+            \node at (4,3.45) {\textbf{BSS (dati non inizializ.)}};
+            \node at (4,2.1) {\textbf{Data segment (globali)}};
+            \node at (4,0.7) {\textbf{Text segment (codice)}};
+
+% Annotazioni laterali
+            \node[note] at (8.6,9.6) {$\leftarrow$ riservato al SO, non accessibile};
+            \node[note] at (8.6,7.9) {$\leftarrow$ cresce verso il basso $\downarrow$};
+            \node[note] at (8.6,4.7) {$\leftarrow$ cresce verso l'alto $\uparrow$};
+            \node[note] at (8.6,0.7) {$\leftarrow$ istruzioni del programma};
+
+            \node[anchor=west] at (-0.2,-0.8) {\Large Indirizzo basso (0x00000000)};
+
+        \end{tikzpicture}
+    \end{center}
+
+    \subsection{Stack and Heap}\label{subsec:stack-and-heap}
+
+    \paragraph*{Stack}
+    Lo \emph{Stack} permette di gestire chiamate annidate tra funzioni, qui tengo traccia di queste chiamate annidate
+    Nello stack tengo traccia anche delle variabili locali che le singole funzioni introducono e tengo traccia anche dei parametri
+    passati come argomento alle singole funzioni, dei valori di ritorno delle funzioni.
+    È un blocco di memoria che il S.O alloca automaticamente nel suo spazio di indirizzamento quando un programma viene eseguito.
+    Ovviamente ha una dimensione finita, quindi limità la profondità massima di ricorsione, non può calcolare all'infinito.
+    Se eccedo la dimensione dello stack, parliamo di \emph{stack overflow} e il programma termina.
+    Garantisce alle variabili un tempo di vita deterministico, la durata di una variabile coincide con la durata della chiamata di
+    una funzione.
+
+    % ==================================================
+% BLOCCO CODICE A SINISTRA
+% ==================================================
+    \newcommand{\CodeBlockStack}[1]{%
+    % box codice
+        \draw[fill=yellow!15, draw=black!50] (0.3,0.0) rectangle (7.8,10.2);
+
+    % highlight riga corrente
+        \ifnum
+            #1=1  \draw[red!70!black, thick, rounded corners] (0.45,9.30) rectangle (3.70,9.80);
+        \fi % int f(int a) {
+        \ifnum
+            #1=2  \draw[red!70!black, thick, rounded corners] (1.10,8.65) rectangle (2.95,9.15);
+        \fi % int i = 5;
+        \ifnum
+            #1=3  \draw[red!70!black, thick, rounded corners] (1.10,8.00) rectangle (3.45,8.50);
+        \fi % if (a>0) {
+        \ifnum
+            #1=4  \draw[red!70!black, thick, rounded corners] (1.95,7.35) rectangle (4.30,7.85);
+        \fi % return a+i;
+        \ifnum
+            #1=5  \draw[red!70!black, thick, rounded corners] (1.10,6.70) rectangle (2.35,7.20);
+        \fi % } else {
+        \ifnum
+            #1=6  \draw[red!70!black, thick, rounded corners] (1.95,6.05) rectangle (4.20,6.55);
+        \fi % return a-1;
+        \ifnum
+            #1=7  \draw[red!70!black, thick, rounded corners] (1.10,5.40) rectangle (1.65,5.90);
+        \fi % }
+        \ifnum
+            #1=8  \draw[red!70!black, thick, rounded corners] (0.45,4.75) rectangle (0.95,5.25);
+        \fi % } fine f
+
+        \ifnum
+            #1=9  \draw[red!70!black, thick, rounded corners] (0.45,3.60) rectangle (2.40,4.10);
+        \fi % int main() {
+        \ifnum
+            #1=10 \draw[red!70!black, thick, rounded corners] (1.10,2.95) rectangle (3.00,3.45);
+        \fi % int v = 9;
+        \ifnum
+            #1=11 \draw[red!70!black, thick, rounded corners] (1.10,2.30) rectangle (3.35,2.80);
+        \fi % v = f(v);
+        \ifnum
+            #1=12 \draw[red!70!black, thick, rounded corners] (1.10,1.65) rectangle (2.90,2.15);
+        \fi % return 0;
+        \ifnum
+            #1=13 \draw[red!70!black, thick, rounded corners] (0.45,0.95) rectangle (0.95,1.45);
+        \fi % } fine main
+
+    % testo codice
+        \node[anchor=west, font=\ttfamily\small] at (0.55,9.55) {int f(int a) \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,8.90) {int i = 5;};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,8.25) {if (a>0) \{};
+        \node[anchor=west, font=\ttfamily\small] at (2.05,7.60) {return a+i;};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,6.95) {\} else \{};
+        \node[anchor=west, font=\ttfamily\small] at (2.05,6.30) {return a-1;};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,5.65) {\}};
+        \node[anchor=west, font=\ttfamily\small] at (0.55,5.00) {\}};
+
+        \node[anchor=west, font=\ttfamily\small] at (0.55,3.85) {int main() \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,3.20) {int v = 9;};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,2.55) {v = f(v);};
+        \node[anchor=west, font=\ttfamily\small] at (1.20,1.90) {return 0;};
+        \node[anchor=west, font=\ttfamily\small] at (0.55,1.20) {\}};
+    }
+
+% ==================================================
+% CELLE STACK
+% ==================================================
+    \newcommand{\StackCellStack}[4]{%
+        \draw[fill=blue!25, thick] (#1,#2) rectangle ++(1.0,0.9);
+        \node at (#1+0.5,#2+0.45) {#3};
+        \node[font=\small] at (#1+0.5,#2+1.18) {#4};
+    }
+
+    \newcommand{\StackCellStackActive}[4]{%
+        \draw[fill=red!18, draw=red!75!black, line width=1.1pt] (#1,#2) rectangle ++(1.0,0.9);
+        \node[text=red!85!black] at (#1+0.5,#2+0.45) {#3};
+        \node[font=\small\bfseries, text=red!85!black] at (#1+0.5,#2+1.18) {#4};
+    }
+
+% ==================================================
+% MEMORIA
+% ==================================================
+    \newcommand{\BaseMemoryStack}{%
+        \node[font=\large] at (8.4,7.5) {Stack};
+        \node[font=\large] at (8.4,3.6) {Heap};
+
+        \draw[fill=blue!65, thick] (9.3,7.0) rectangle (16.7,7.9);
+        \draw[fill=orange!25, thick] (9.3,3.1) rectangle (16.7,4.0);
+    }
+
+    \begin{center}
+        \begin{animateinline}[poster=first,controls,loop]{1}
+
+% FRAME 1 : int main() {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{9}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 2 : int v = 9;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{10}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+
+                \draw[fill=white, thick] (11.5,7.25) -- (12,7.25) -- (12,7.08) --
+                (12.5,7.45) -- (12,7.82) -- (12,7.65) -- (11.5,7.65) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 3 : v = f(v);
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{11}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+                \StackCellStackActive{11.3}{7.0}{\dots}{res}
+
+                \draw[fill=white, thick] (12.5,7.25) -- (13,7.25) -- (13,7.08) --
+                (13.5,7.45) -- (13,7.82) -- (13,7.65) -- (12.5,7.65) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 4 : int f(int a) {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{1}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+                \StackCellStackActive{11.3}{7.0}{\dots}{res}
+                \StackCellStackActive{12.3}{7.0}{9}{a}
+                \StackCellStackActive{13.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+
+                \draw[fill=white, thick] (14.5,7.25) -- (15,7.25) -- (15,7.08) --
+                (15.5,7.45) -- (15,7.82) -- (15,7.65) -- (14.5,7.65) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 5 : int i = 5;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{2}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+                \StackCellStackActive{11.3}{7.0}{\dots}{res}
+                \StackCellStackActive{12.3}{7.0}{9}{a}
+                \StackCellStackActive{13.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \StackCellStackActive{14.3}{7.0}{5}{i}
+
+                \draw[fill=white, thick] (15.5,7.25) -- (16,7.25) -- (16,7.08) --
+                (16.5,7.45) -- (16,7.82) -- (16,7.65) -- (15.5,7.65) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 6 : if (a>0) {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{3}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+                \StackCellStackActive{11.3}{7.0}{\dots}{res}
+                \StackCellStackActive{12.3}{7.0}{9}{a}
+                \StackCellStackActive{13.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \StackCellStackActive{14.3}{7.0}{5}{i}
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 7 : return a+i;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{4}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStack{10.3}{7.0}{9}{v}
+                \StackCellStackActive{11.3}{7.0}{14}{res}
+                \StackCellStackActive{12.3}{7.0}{9}{a}
+                \StackCellStackActive{13.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \StackCellStackActive{14.3}{7.0}{5}{i}
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 8 : ritorno in main su v = f(v);
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{11}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{\dots}{res}
+                \StackCellStackActive{10.3}{7.0}{14}{v}
+
+                \draw[fill=white, thick] (12.5,7.65) -- (12,7.65) -- (12,7.82) --
+                (11.5,7.45) -- (12,7.08) -- (12,7.25) -- (12.5,7.25) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 9 : return 0;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{12}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{0}{res}
+                \StackCellStack{10.3}{7.0}{14}{v}
+
+                \draw[fill=white, thick] (12.5,7.65) -- (12,7.65) -- (12,7.82) --
+                (11.5,7.45) -- (12,7.08) -- (12,7.25) -- (12.5,7.25) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 10 : } finale di main
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.5);
+                \CodeBlockStack{13}
+                \BaseMemoryStack
+                \StackCellStack{9.3}{7.0}{0}{res}
+
+                \draw[fill=white, thick] (11.5,7.65) -- (11,7.65) -- (11,7.82) --
+                (10.5,7.45) -- (11,7.08) -- (11,7.25) -- (11.5,7.25) -- cycle;
+
+                \node[font=\small] at (13.8,3.55) {heap non usato};
+            \end{tikzpicture}
+
+        \end{animateinline}
+    \end{center}
+
+
+
+    Non è possibile memorizzare nello stack un dato che duri più a lungo della funzione in cui è stato allocato.
+    Quel dato inizia a esistere quando la dichiariamo e cessa di esistere quando usciamo dal blocco in cui è dichiarata.
+
+    Se voglio che l'informazione duri più a lungo dobbiamo usare lo heap e non lo stack.
+
+    \paragraph*{Heap}
+    Lo \emph{Heap} serve a gestire la memoria dinamica, ovvero quella memoria il cui ciclo di vita non coincide con
+    la durata della singola funzione.
+    È una zona di memoria più ampia, a differenza dello stack, le aree allocate sullo heap non sono associate, a livello di linguaggio
+    sorgente a un nome di variabile, si accede al suo contenuto solo tramite \emph{puntatori}.
+    Inoltre è nostra responsabilità allocare e rilasciare la memoria.
+    Lo gestiamo tramite le funzioni malloc \ldots
+
+    % ==================================================
+% BLOCCO CODICE A SINISTRA
+% versione più compatta e ordinata
+% ==================================================
+    \newcommand{\CodeBlock}[1]{%
+    % box codice più compatto
+        \draw[fill=yellow!15, draw=black!50] (0.3,0) rectangle (7.6,9.95);
+
+    % highlight riga corrente
+        \ifnum
+            #1=1  \draw[red!70!black, thick, rounded corners] (0.45,9.05) rectangle (3.65,9.55);
+        \fi % int* f(int a) {
+        \ifnum
+            #1=2  \draw[red!70!black, thick, rounded corners] (1.05,8.40) rectangle (3.35,8.90);
+        \fi % if (a>0) {
+        \ifnum
+            #1=3  \draw[red!70!black, thick, rounded corners] (1.75,7.75) rectangle (4.80,8.25);
+        \fi % return new int[a];
+        \ifnum
+            #1=4  \draw[red!70!black, thick, rounded corners] (1.05,7.10) rectangle (2.25,7.60);
+        \fi % } else {
+        \ifnum
+            #1=5  \draw[red!70!black, thick, rounded corners] (1.75,6.45) rectangle (4.30,6.95);
+        \fi % return nullptr;
+        \ifnum
+            #1=6  \draw[red!70!black, thick, rounded corners] (1.05,5.80) rectangle (1.60,6.30);
+        \fi % }
+        \ifnum
+            #1=7  \draw[red!70!black, thick, rounded corners] (0.45,4.90) rectangle (0.95,5.40);
+        \fi % } fine f
+
+        \ifnum
+            #1=8  \draw[red!70!black, thick, rounded corners] (0.45,3.95) rectangle (2.40,4.45);
+        \fi % int main() {
+        \ifnum
+            #1=9  \draw[red!70!black, thick, rounded corners] (1.05,3.30) rectangle (3.05,3.80);
+        \fi % int v = 2;
+        \ifnum
+            #1=10 \draw[red!70!black, thick, rounded corners] (1.05,2.65) rectangle (4.95,3.15);
+        \fi % int* buf = f(v);
+        \ifnum
+            #1=11 \draw[red!70!black, thick, rounded corners] (1.05,2.00) rectangle (3.95,2.50);
+        \fi % //process buf
+        \ifnum
+            #1=12 \draw[red!70!black, thick, rounded corners] (1.05,1.35) rectangle (3.10,1.85);
+        \fi % delete[] buf;
+        \ifnum
+            #1=13 \draw[red!70!black, thick, rounded corners] (1.05,0.70) rectangle (2.80,1.20);
+        \fi % return 0;
+        \ifnum
+            #1=14 \draw[red!70!black, thick, rounded corners] (0.45,0.18) rectangle (0.95,0.68);
+        \fi % } fine main
+
+    % testo codice compatto
+        \node[anchor=west, font=\ttfamily\small] at (0.55,9.30) {int* f(int a) \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,8.65) {if (a>0) \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.85,8.00) {return new int[a];};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,7.35) {\} else \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.85,6.70) {return nullptr;};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,6.05) {\}};
+        \node[anchor=west, font=\ttfamily\small] at (0.55,5.15) {\}};
+
+        \node[anchor=west, font=\ttfamily\small] at (0.55,4.20) {int main() \{};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,3.55) {int v = 2;};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,2.90) {int* buf = f(v);};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,2.25) {//process buf};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,1.60) {delete[] buf;};
+        \node[anchor=west, font=\ttfamily\small] at (1.15,0.95) {return 0;};
+        \node[anchor=west, font=\ttfamily\small] at (0.55,0.43) {\}};
+    }
+
+% ==================================================
+% CELLE STACK
+% ==================================================
+    \newcommand{\StackCell}[4]{%
+        \draw[fill=blue!25, thick] (#1,#2) rectangle ++(1.0,0.9);
+        \node at (#1+0.5,#2+0.45) {#3};
+        \node[font=\small] at (#1+0.5,#2+1.18) {#4};
+    }
+
+    \newcommand{\StackCellActive}[4]{%
+        \draw[fill=red!18, draw=red!75!black, line width=1.1pt] (#1,#2) rectangle ++(1.0,0.9);
+        \node[text=red!85!black] at (#1+0.5,#2+0.45) {#3};
+        \node[font=\small\bfseries, text=red!85!black] at (#1+0.5,#2+1.18) {#4};
+    }
+
+% ==================================================
+% MEMORIA
+% ==================================================
+    \newcommand{\BaseMemory}{%
+        \node[font=\large] at (8.4,7.5) {Stack};
+        \node[font=\large] at (8.4,3.6) {Heap};
+
+        \draw[fill=blue!65, thick] (9.3,7.0) rectangle (16.7,7.9);
+        \draw[fill=orange!90, thick] (9.3,3.1) rectangle (16.7,4.0);
+    }
+
+    \newcommand{\HeapArrayTwo}{%
+        \draw[fill=orange!60, thick] (9.3,3.1) rectangle (11.3,4.0);
+        \draw[thick] (10.3,3.1) -- (10.3,4.0);
+        \node at (9.8,3.55) {\small \ldots};
+        \node at (10.8,3.55) {\small \ldots};
+    }
+
+    \begin{center}
+        \begin{animateinline}[poster=first,controls,loop]{1}
+
+% FRAME 1 : int main() {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{8}
+                \BaseMemory
+                \StackCell{9.3}{7.0}{\dots}{res}
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 2 : int v = 2;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{9}
+                \BaseMemory
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+
+                \draw[fill=white, thick] (11.5,7.25) -- (12,7.25) -- (12,7.08) --
+                (12.5,7.45) -- (12,7.82) -- (12,7.65) -- (11.5,7.65) -- cycle;
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 3 : int* buf = f(v);
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{10}
+                \BaseMemory
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCellActive{11.3}{7.0}{\dots}{buf}
+
+                \draw[fill=white, thick] (12.5,7.25) -- (13,7.25) -- (13,7.08) --
+                (13.5,7.45) -- (13,7.82) -- (13,7.65) -- (12.5,7.65) -- cycle;
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 4 : int* f(int a) {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{1}
+                \BaseMemory
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCellActive{11.3}{7.0}{\dots}{buf}
+                \StackCellActive{12.3}{7.0}{\dots}{res}
+                \StackCellActive{13.3}{7.0}{2}{a}
+                \StackCellStackActive{14.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \draw[fill=white, thick] (15.5,7.25) -- (16,7.25) -- (16,7.08) --
+                (16.5,7.45) -- (16,7.82) -- (16,7.65) -- (15.5,7.65) -- cycle;
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 5 : if (a>0) {
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{2}
+                \BaseMemory
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCellActive{11.3}{7.0}{\dots}{buf}
+                \StackCellActive{12.3}{7.0}{\dots}{res}
+                \StackCellActive{13.3}{7.0}{2}{a}
+                \StackCellStackActive{14.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \draw[fill=white, thick] (15.5,7.25) -- (16,7.25) -- (16,7.08) --
+                (16.5,7.45) -- (16,7.82) -- (16,7.65) -- (15.5,7.65) -- cycle;
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 6 : return new int[a];
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{3}
+                \BaseMemory
+                \HeapArrayTwo
+
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCellActive{11.3}{7.0}{\dots}{buf}
+                \StackCellActive{12.3}{7.0}{ptr}{res}
+                \StackCellActive{13.3}{7.0}{2}{a}
+                \StackCellStackActive{14.3}{7.0}{\scriptsize\shortstack{ret\\addr}}{}
+                \draw[fill=white, thick] (15.5,7.25) -- (16,7.25) -- (16,7.08) --
+                (16.5,7.45) -- (16,7.82) -- (16,7.65) -- (15.5,7.65) -- cycle;
+                \draw[->, thick] (12.8,7.0) .. controls (12.8,5.8) and (10.9,4.9) .. (10.1,4.05);
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 7 : ritorno in main
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{10}
+                \BaseMemory
+                \HeapArrayTwo
+
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCellActive{11.3}{7.0}{ptr}{buf}
+
+                \draw[fill=white, thick] (13.5,7.65) -- (13,7.65) -- (13,7.82) --
+                (12.5,7.45) -- (13,7.08) -- (13,7.25) -- (13.5,7.25) -- cycle;
+
+                \draw[->, thick] (11.8,7.0) .. controls (11.9,5.8) and (10.9,4.9) .. (10.1,4.05);
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 8 : //process buf
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{11}
+                \BaseMemory
+                \HeapArrayTwo
+
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCell{11.3}{7.0}{ptr}{buf}
+
+                \draw[->, thick] (11.8,7.0) .. controls (11.9,5.8) and (10.9,4.9) .. (10.1,4.05);
+                \node[font=\small] at (14.6,4.8) {buf punta al vec};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 9 : delete[] buf;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{12}
+                \BaseMemory
+
+                \StackCell{9.3}{7.0}{\dots}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCell{11.3}{7.0}{ptr}{buf}
+
+                \draw[->, thick] (11.8,7.0) .. controls (11.9,5.8) and (10.9,4.9) .. (10.1,4.05);
+                \node[font=\small] at (14.6,4.8) {Area di memoria rilasciata
+                ma il puntatore rimane!!!!};
+                \node[font=\small] at (13.5,3.55) {memoria liberata};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 10 : return 0;
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{13}
+                \BaseMemory
+
+                \StackCell{9.3}{7.0}{0}{res}
+                \StackCell{10.3}{7.0}{2}{v}
+                \StackCell{11.3}{7.0}{ptr}{buf}
+
+                \draw[->, thick] (11.8,7.0) .. controls (11.9,5.8) and (10.9,4.9) .. (10.1,4.05);
+                \node[font=\small] at (14.6,4.8) {Area di memoria rilasciata
+                ma il puntatore rimane!!!!};
+
+                \node[font=\small] at (13.5,3.55) {heap vuoto};
+            \end{tikzpicture}
+            \newframe
+
+% FRAME 11 : } finale di main
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \path[use as bounding box] (0,0) rectangle (17.2,10.3);
+                \CodeBlock{14}
+                \BaseMemory
+                \StackCellStack{9.3}{7.0}{0}{res}
+
+                \draw[fill=white, thick] (11.5,7.65) -- (11,7.65) -- (11,7.82) --
+                (10.5,7.45) -- (11,7.08) -- (11,7.25) -- (11.5,7.25) -- cycle;
+
+                \node[font=\small] at (13.5,3.55) {heap vuoto};
+            \end{tikzpicture}
+
+        \end{animateinline}
+    \end{center}
+
+    \nota{new int[a] (C++) equivale a fare una malloc in C [malloc(2 * sixeof(int))].
+
+    Altra cosa noi quando allochiamo sullo heap non decidiamo la posizione in memoria dove allocarlo
+    ma l'allochiamo solo e abbiamo solo il punatatore al primo blocco allocato.
+
+    delete[] buf; (C++) equivale alla free() in C. Buona pratica è fare buf = NULL dopo la free() , perchè dentro
+    buf abbiamo ancora la copia dell'indirizzo a cui punatava prima anche se abbiamo rilasciato quella zona di memoria.
+    O meglio la zona di memoria è stata rilasciata , ma il puntatore rimane.}
+
+    \subsubsection{Comandi equivalenti Linux / Windows per analizzare i processi}
+
+    Quando si studia lo \textbf{spazio di indirizzamento di un processo}, Linux e Windows mettono a disposizione strumenti diversi.
+
+    \paragraph*{Elencare i processi attivi}
+
+    \textbf{Linux}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting}]
+ps -ef
+    \end{lstlisting}
+
+    \textbf{Windows (Prompt dei comandi)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting2}]
+tasklist
+    \end{lstlisting}
+
+    \textbf{Windows (PowerShell)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting3}]
+Get-Process
+    \end{lstlisting}
+
+    Questi comandi mostrano i processi attualmente in esecuzione.
+
+    \paragraph*{Cercare il PID di un processo specifico}
+
+    \textbf{Linux}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting4}]
+ps -ef | grep nome_processo
+    \end{lstlisting}
+
+    \textbf{Windows (CMD)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting5}]
+tasklist | findstr nome_processo
+    \end{lstlisting}
+
+    \textbf{Windows (PowerShell)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting6}]
+Get-Process nome_processo
+    \end{lstlisting}
+
+    Questi comandi permettono di trovare il \textbf{PID} del processo che interessa.
+
+    \paragraph*{Visualizzare lo spazio di indirizzamento di un processo}
+
+    \textbf{Linux}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting7}]
+cat /proc/<pid>/maps
+    \end{lstlisting}
+
+    Ad esempio:
+    \begin{lstlisting}[language=bash,label={lst:lstlisting8}]
+cat /proc/4742/maps
+    \end{lstlisting}
+
+    \textbf{Windows}
+    non possiede un equivalente testuale diretto di \texttt{/proc/<pid>/maps}.
+    Gli strumenti più vicini sono:
+
+    \begin{itemize}
+        \item \textbf{VMMap} (Sysinternals), che è lo strumento più simile a \texttt{/proc/<pid>/maps}
+        \item \textbf{Process Explorer}, utile per una vista generale del processo e della memoria
+    \end{itemize}
+
+    Questi strumenti permettono di osservare regioni di memoria come:
+    \begin{itemize}
+        \item codice
+        \item heap
+        \item stack
+        \item librerie condivise / DLL
+        \item aree mappate
+    \end{itemize}
+
+    \subsubsection{Visualizzare i moduli o le librerie caricati}
+
+    \textbf{Linux}
+
+    Spesso le librerie condivise sono visibili direttamente in:
+    \begin{lstlisting}[language=bash,label={lst:lstlisting9}]
+cat /proc/<pid>/maps
+    \end{lstlisting}
+
+    \textbf{Windows (PowerShell)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting10}]
+(Get-Process nome_processo).Modules
+    \end{lstlisting}
+
+    Questo comando mostra i moduli caricati nel processo:
+    \begin{itemize}
+        \item su Linux tipicamente file \texttt{.so}
+        \item su Windows tipicamente file \texttt{.dll}
+    \end{itemize}
+
+    \subsubsection{Informazioni dettagliate su un processo}
+
+    \textbf{Linux}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting11}]
+cat /proc/<pid>/status
+    \end{lstlisting}
+
+    \textbf{Windows (PowerShell)}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting12}]
+Get-Process nome_processo | Format-List *
+    \end{lstlisting}
+
+    Questi comandi mostrano dettagli come:
+    \begin{itemize}
+        \item PID
+        \item memoria usata
+        \item priorità
+        \item thread
+        \item nome del processo
+    \end{itemize}
+
+    \subsubsection{Monitorare i processi in modo interattivo}
+
+    \textbf{Linux}
+    \begin{lstlisting}[language=bash,label={lst:lstlisting13}]
+top
+    \end{lstlisting}
+
+    oppure:
+    \begin{lstlisting}[language=bash,label={lst:lstlisting14}]
+htop
+    \end{lstlisting}
+
+    \textbf{Windows}
+
+    Si possono usare:
+    \begin{itemize}
+        \item \textbf{Task Manager}
+        \item \textbf{Process Explorer}
+    \end{itemize}
+
+    \subsubsection{Osservazione importante}
+
+    \textbf{Linux} espone molte informazioni sui processi tramite il \textbf{filesystem virtuale \texttt{/proc}}.
+    Per esempio:
+    \begin{itemize}
+        \item \texttt{/proc/<pid>/maps} descrive la mappa della memoria
+        \item \texttt{/proc/<pid>/status} descrive lo stato del processo
+    \end{itemize}
+
+    \textbf{Windows}, invece, non ha un equivalente diretto di \texttt{/proc}.
+    Per questo si usano:
+    \begin{itemize}
+        \item comandi come \texttt{tasklist} o \texttt{Get-Process}
+        \item strumenti grafici avanzati come \textbf{VMMap} e \textbf{Process Explorer}
+    \end{itemize}
+
+    \subsubsection{Tabella riassuntiva}
+
+    \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{|l|l|l|}
+            \hline
+            \textbf{Operazione}       & \textbf{Linux}                  & \textbf{Windows}                                             \\
+            \hline
+            Elencare processi         & \texttt{ps -ef}                 & \texttt{tasklist} / \texttt{Get-Process}                     \\
+            \hline
+            Cercare PID               & \texttt{ps -ef | grep nome}     & \texttt{tasklist | findstr nome} / \texttt{Get-Process nome} \\
+            \hline
+            Mappa memoria processo    & \texttt{cat /proc/<pid>/maps}   & \textbf{VMMap}                                               \\
+            \hline
+            Info dettagliate processo & \texttt{cat /proc/<pid>/status} & \texttt{Get-Process nome | Format-List *}                    \\
+            \hline
+            Moduli caricati           & visibili in \texttt{maps}       & \texttt{(Get-Process nome).Modules}                          \\
+            \hline
+            Monitoraggio interattivo  & \texttt{top} / \texttt{htop}    & Task Manager / Process Explorer                              \\
+            \hline
+        \end{tabular}
+    \end{center}
+
+    \paragraph{Conclusione}
+    Su \textbf{Linux} l'analisi dello spazio di indirizzamento di un processo si effettua spesso tramite il filesystem virtuale \texttt{/proc}, in particolare con il file \texttt{/proc/<pid>/maps}.
+    Su \textbf{Windows} non esiste un equivalente testuale diretto, quindi si usano comandi come \texttt{tasklist} o \texttt{Get-Process} per i processi, e strumenti come \textbf{VMMap} per visualizzare le regioni di memoria del processo.
+
+    \subsection{Variabili}\label{subsec:variabili}
+    Le variabili possono essere (hanno tutte un ciclo di vita diverso tra loro):
+    \begin{itemize}
+        \item \textbf{Globali} - Stanno nella zona dedicata alle variabili globali, hanno un indirizzo fisso
+        determinato dal compilatore/linker, sono accessibili in ogni momento della durata del programma.
+        Esistono da quando il programma si avvia fino a quando cessa di esistere.Se sono state inizializzate, hanno già
+        quel valore li.
+        \item \textbf{Locali} - Stanno nello Stack, cominciano a esistere quando la funzione viene invocata e terminano di esistere
+        quando la funziona ritorna.In pratica vivono all'interno dello scope in cui sono dedicate, ad esempio nel for
+        se facciamo for(int i = 0;\ldots), la variabile \emph{i} inizia a esistere quando inizia il for e termina la sua vita quando
+        il for termina.L'indirizzo delle variabili locali è relativo alla cima dello stack.Il valore iniziale è casuale
+        quando la dichiariamo e non gli assegniamo nessun valore, non sappiamo cosa troviamo dentro, infatti è sempre buona
+        pratica inizializzarla.
+        \item \textbf{Dinamiche} - Stanno nello Heap, hanno un indirizzo assoluto, non noto in fase di compilazione, ma determinato in fase
+        di esecuzione.Accessibile solo tramite puntatori.
+    \end{itemize}
+
+    \subsection{Puntatori}\label{subsec:puntatori}
+    Permettono l'accesso diretto a un blocco di memoria, li definiamo in questo modo \textbf{int a = 10; int* p = \&a;}
+    I puntatori in C sono critici perchè quando si utilizzano bisogna porsi alcune domande come:
+    \begin{itemize}
+        \item Contiene un indirizzo valido?
+        \item Quanto è grosso il blocco puntato?
+        \item Fino a quando è garantito l'accesso?
+        \item Se nè può modificare il contenuto?
+        \item Occorre rilasciarlo?
+        \item Altri conoscono lo stesso indirizzo?
+    \end{itemize}
+
+    In c/C++ la responsabilità è del programmatore non ci sono supporti sintattici per automatizzare il ciclo
+    di vita del blocco puntato(In C, in C++ qualche cosa c'è) mentre in Rust invece la responsabilità è codificata nel sistema dei tipi.
+
+    I rischi nel uso dei puntatori sono vari e sono:
+    \begin{itemize}
+        \item \textbf{Dangling Pointer} - accedere a un indirizzo quando il suo ciclo di vità è terminato
+        \item \textbf{Memory Leakage} - Non rilasciare la memoria non più in uso, in questo caso vengono sprecate risorse del sistema, e se si continua
+        ad allocare senza mai rilasciare, si può anche saturare lo spazio di indirizzamento.
+        \item \textbf{Double Free} - Rilasciare la memoria più volte può corrompere le strutture usate dallo heap
+        \item Se si assegna a un puntatore un indirizzo non mappato nel suo spazio di indirizzamento e si usa quel puntatore, viene generata
+        una interruzione del processore, il S.O intercetta questa interruzione e termina il programma.
+        \item \textbf{Wild Pointer} - Se non si inizializza un puntatore e lo si usa, il suo contenuto potrebbe puntare ovunque, e questo può
+        portare a corrompere un'area di memoria in uso da altri programmi.
+    \end{itemize}
+
+    Questi sono i problemi dei puntatori in C, di seguito riassunti.
+    \begin{table}[H]
+        \centering
+        \renewcommand{\arraystretch}{1.8}
+        \begin{tabular}{p{0.42\textwidth} p{0.42\textwidth}}
+            \textbf{Problema}       & \textbf{Conseguenza}      \\
+            \hline
+            dangling / wild pointer & crash / UB                \\ \hline
+            double free             & corruzione heap           \\ \hline
+            leak                    & esaurimento della memoria \\ \hline
+            data race               & risultati casuali         \\
+        \end{tabular}\label{tab:table}
+    \end{table}
+
+    Rust ovvia a questi problemi con le seguenti soluzioni, riportate nella tabella sotto, aspetti che analizzeremo meglio nei prossimi capitoli.
+
+    \begin{table}[H]
+        \centering
+        \renewcommand{\arraystretch}{1.8}
+        \begin{tabular}{p{0.42\textwidth} p{0.42\textwidth}}
+            \textbf{Problema C / C++} & \textbf{Strumento Rust}                                 \\
+            \hline
+            dangling / wild           & borrow checker + tempo di vita                          \\ \hline
+            double free               & gestione del possesso                                   \\ \hline
+            leak                      & pattern RAII                                            \\ \hline
+            nullptr                   & tipo \texttt{Option<T>}                                 \\ \hline
+            gestione del rilascio     & tipi \texttt{Box<T>} / \texttt{Rc<T>} / \texttt{Arc<T>} \\
+        \end{tabular}\label{tab:table2}
+    \end{table}
+
+    Chi alloca un blocco di memoria è responsabile di mettere in atto un meccanismo che ne garantisca il successivo rilascio(detto possessore del blocco).
+
+    \domanda{Se effettuiamo una copia del puntatore cosa succede?}
+
+    Il secondo puntatore si trova coinvolto, suo malgrado, nel ciclo di vita del dato,
+    bisogna introdurre un meccanismo per gestire efficacemente la semantica di un puntatore

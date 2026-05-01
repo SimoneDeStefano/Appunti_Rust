@@ -1,0 +1,230 @@
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/collezioni_dati}      % Ridimensiona
+    \caption{Collezioni di dati}\label{fig:collezioni_dati}
+\end{figure}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/complessita_dati}       % Ridimensiona
+    \caption{Complessità collezioni di dati}\label{fig:collezioni_dati_2}
+\end{figure}
+
+
+Tutte le collezioni, messe a disposizione della standard library di Rust, offrono una serie di metodi comuni :
+\begin{itemize}
+    \item \textbf{new()} alloca una nuova collezione
+    \item \textbf{len()} permette di conoscere l’attuale dimensione della collezione
+    \item \textbf{clear()} rimuove tutti gli elementi della collezione
+    \item \textbf{is\_empty()} ritorna true se la collezione è vuota
+    \item \textbf{iter()}  per iterare sui valori della collezione
+    \item Oltre a questi metodi di base, tutte le collezioni implementano i tratti IntoIterator e FromIterator
+    \begin{itemize}
+        \item into\_iter() permette di convertire qualsiasi collezione in un iteratore , ma non tutte c’è l’hanno perchè mentre posso sblicialare un array non posso
+        farlo con una mappa
+        \item collect() permette di ottenere una collezione partendo da un iteratore
+    \end{itemize}
+\end{itemize}
+
+\subsection{Vec<T>}
+\textbf{Vec<T>} è una collezione che rappresenta un array dinamico di elementi di tipo T. È una delle collezioni più comuni in Rust e offre una serie
+di metodi per la gestione degli elementi, come l'aggiunta, la rimozione e l'accesso agli elementi. La complessità di alcune operazioni su Vec<T> è la seguente:
+\begin{itemize}
+    \item \textbf{push()} - Aggiunge un elemento alla fine del vettore. La complessità è O(1) se c'è spazio disponibile, altrimenti è O(n) a causa della necessità di riallocare e copiare gli elementi esistenti.
+    \item \textbf{pop()} - Rimuove l'ultimo elemento del vettore. La complessità è O(1).
+    \item \textbf{insert()} - Inserisce un elemento in una posizione specifica. La complessità è O(n) a causa della necessità di spostare gli elementi successivi.
+    \item \textbf{remove()} - Rimuove un elemento da una posizione specifica. La complessità è O(n) a causa della necessità di spostare gli elementi successivi.
+    \item \textbf{get()} - Accede a un elemento in una posizione specifica. La complessità è O(1).
+    \item \textbf{iter()} - Itera su gli elementi del vettore. La complessità è O(n) per iterare su tutti gli elementi.
+\end{itemize}
+
+
+Una variabile di tipo Vec<T> è una tupla formata da tre valori privati:
+\begin{itemize}
+    \item Un puntatore ad un buffer allocato sullo heap nel quale sono memorizzati gli elementi
+    \item Un intero privo di segno che indica la dimensione complessiva del buffer
+    \item Un intero privo di segno che indica quanti elementi sono valorizzati nel buffer
+\end{itemize}
+
+I dati contenuti in un vettore devono essere omogenei, ovvero devono essere tutti dello stesso tipo T. Tuttavia, è possibile utilizzare un vettore di
+enum per memorizzare elementi di tipi diversi, purché siano tutti varianti dello stesso enum. In questo modo, si può ottenere una certa flessibilità
+nella gestione dei dati all'interno del vettore, pur mantenendo la coerenza del tipo.
+Esempio di utilizzo di un vettore di enum:
+\begin{rustbox}
+    enum MyEnum {
+        Int(i32),
+        Text(String),
+        Float(f64),
+    }
+
+    let mut my_vec: vec![MyEnum::Int(42), MyEnum::Text(String::from("Hello")), MyEnum::Float(3.14)];
+\end{rustbox}
+
+\subsection{VecDeque<T>}
+\textbf{VecDeque<T>} è una collezione che rappresenta una coda a doppia entrata (double-ended queue) di elementi di tipo T. A differenza di
+\textbf{Vec<T>}, \textbf{VecDeque<T>} consente di aggiungere e rimuovere elementi sia dalla fine che dall'inizio della coda in modo efficiente.
+La complessità di alcune operazioni su VecDeque<T> è la seguente:
+\begin{itemize}
+    \item \textbf{push\_back()} - Aggiunge un elemento alla fine della coda. La complessità è O(1) se c'è spazio disponibile, altrimenti è O(n) a causa della necessità di riallocare e copiare gli elementi esistenti.
+    \item \textbf{push\_front()} - Aggiunge un elemento all'inizio della coda. La complessità è O(1) se c'è spazio disponibile, altrimenti è O(n) a causa della necessità di riallocare e copiare gli elementi esistenti.
+    \item \textbf{pop\_back()} - Rimuove l'ultimo elemento della coda. La complessità è O(1).
+    \item \textbf{pop\_front()} - Rimuove il primo elemento della coda. La complessità è O(1).
+    \item \textbf{get()} - Accede a un elemento in una posizione specifica. La complessità è O(1).
+    \item \textbf{iter()} - Itera su gli elementi della coda. La complessità è O(n) per iterare su tutti gli elementi.
+\end{itemize}
+
+Viene implementato come un buffer circolare, e non garantisce che gli elementi siano memorizzati in posizioni contigue in memoria.
+E' possibile rendere gli elementi contigui in memoria utilizzando il metodo \textbf{make\_contiguous()}, che rialloca e copia gli elementi in un buffer contiguo
+se necessario. Tuttavia, questa operazione ha una complessità di O(n) a causa della necessità di copiare tutti gli elementi esistenti nel nuovo buffer contiguo.
+
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/make_contiguos}       % Ridimensiona
+    \caption{Buffer circolare}\label{fig:vecdeque}
+\end{figure}
+
+\subsection{LinkedList<T>}
+
+\textbf{LinkedList<T>} è una collezione che rappresenta una lista doppiamente linkata di elementi di tipo T.
+L'accesso per posizione(casuale) in una LinkedList<T> ha una complessità di O(n) a causa della necessità di attraversare la lista per raggiungere l'elemento desiderato.
+Tuttavia, l'aggiunta e la rimozione di elementi alla fine o all'inizio della lista ha una complessità di O(1) grazie alla struttura a nodi doppiamente linkata,
+che consente di aggiornare i puntatori in modo efficiente senza dover spostare gli elementi esistenti.
+
+E' possibile costruire una \textbf{LinkedList<T>} a partire da una array o da un iteratore tramite il metodo \textbf{LinkedList::From([0,1,2])}.
+
+I metodi offerti da \textbf{LinkedList<T>} sono un sottoinsieme di quelli offerti da \textbf{VecDeque<T>}.
+
+Quindi la usiamo quando vogliamo suddividere in tempo costante una sequenza di elementi in due parti, o concatenarne due.
+
+\subsection{Mappe}
+
+\subsubsection{HashMap<K, V>}
+
+\textbf{HashMap<K, V>} è una collezione che rappresenta una mappa hash, che associa chiavi di tipo K a valori di tipo V.
+Le chiavi K devono implementare i tratti \textbf{Eq} e \textbf{Hash} per garantire che possano essere confrontate e hashate correttamente.
+La complessità di alcune operazioni su HashMap<K, V> è la seguente:
+\begin{itemize}
+    \item \textbf{insert()} - Aggiunge una coppia chiave-valore alla mappa. La complessità è O(1) in media, ma può essere O(n) nel caso peggiore a causa di collisioni hash.
+    \item \textbf{get()} - Accede al valore associato a una chiave specifica. La complessità è O(1) in media, ma può essere O(n) nel caso peggiore a causa di collisioni hash.
+    \item \textbf{remove()} - Rimuove una coppia chiave-valore dalla mappa. La complessità è O(1) in media, ma può essere O(n) nel caso peggiore a causa di collisioni hash.
+    \item \textbf{iter()} - Itera su tutte le coppie chiave-valore nella mappa. La complessità è O(n) per iterare su tutte le coppie.
+\end{itemize}
+
+E’ preferibile utilizzare una HashMap<K,V> quando le chiavi non hanno un ordine e la chiave deve essere univoca.
+
+\subsubsection{BTreeMap<K, V>}
+
+\textbf{BTreeMap<K, V>} è una collezione che rappresenta una mappa basata su un albero B, che associa chiavi di tipo K a valori di tipo V.
+Le chiavi K devono implementare il tratto \textbf{Ord} per garantire che possano essere ordinate correttamente.
+La complessità di alcune operazioni su BTreeMap<K, V> è la seguente:
+\begin{itemize}
+    \item \textbf{insert()} - Aggiunge una coppia chiave-valore alla mappa. La complessità è O(log n) a causa della necessità di navigare nell'albero B per trovare la posizione corretta.
+    \item \textbf{get()} - Accede al valore associato a una chiave specifica. La complessità è O(log n) a causa della necessità di navigare nell'albero B per trovare la chiave.
+    \item \textbf{remove()} - Rimuove una coppia chiave-valore dalla mappa. La complessità è O(log n) a causa della necessità di navigare nell'albero B per trovare la chiave e ristrutturare l'albero se necessario.
+    \item \textbf{iter()} - Itera su tutte le coppie chiave-valore nella mappa. La complessità è O(n) per iterare su tutte le coppie.
+\end{itemize}
+
+E’ preferibile utilizzare una BTreeMap<K,V> quando le chiavi hanno un ordine naturale e si desidera mantenere le coppie chiave-valore ordinate in base alle chiavi.
+
+\subsection{Sistema di Ownership per le mappe}
+Quando si inserisce una coppia chiave-valore in una mappa Rust, la mappa ne diventa \textbf{proprietaria}. Di conseguenza:
+
+\begin{itemize}
+    \item Non è possibile accedere, inserire o cancellare elementi liberamente come in Python o Java: occorre rispettare le regole di ownership.
+    \item Rust ottimizza gli accessi interni per evitare ricerche duplicate nella struttura dati.
+\end{itemize}
+
+A causa dell'ownership, i metodi della mappa si comportano in modo specifico:
+
+\begin{center}
+
+    \begin{tabular}{|l|l|l|}
+
+        \hline
+
+        \textbf{Metodo}                                                      & \textbf{Operazione} & \textbf{Tipo usato}                           \\
+
+        \hline
+
+        \texttt{get(...)}, \texttt{keys(...)}, \texttt{get\_key\_value(...)} & Lettura             & \texttt{\&K} $\to$ \texttt{\&V} (riferimenti) \\
+
+        \hline
+
+        \texttt{remove(...)}, \texttt{retain(...)}                           & Modifica            & Riferimenti a chiavi/valori                   \\
+
+        \hline
+
+        \texttt{insert(...)}                                                 & Inserimento         & Movimento del valore (ownership trasferita)   \\
+
+        \hline
+
+    \end{tabular}
+
+\end{center}
+
+\noindent In particolare:
+\begin{itemize}
+    \item I metodi di \textbf{lettura} (\texttt{get}, \texttt{keys}, \texttt{get\_key\_value}, \ldots) accettano chiavi di tipo \texttt{\&K} e restituiscono valori di tipo \texttt{\&V}, ovvero semplici riferimenti senza trasferimento di ownership.
+    \item I metodi di \textbf{modifica} (\texttt{remove}, \texttt{retain}) usano anch'essi riferimenti.
+    \item I metodi di \textbf{inserimento} richiedono il \textit{movimento} del valore: la mappa ne acquisisce la proprietà.
+\end{itemize}
+
+\subsection{Entry<'a, K, V>}
+Da usare con le mappe quando si vuole eseguire un’operazione che richiede di verificare se una chiave è già presente o meno, ad esempio quando si vuole aggiornare
+un valore associato a una chiave esistente o inserire un nuovo valore se la chiave non è presente. Il metodo \texttt{entry} restituisce un oggetto di
+tipo \textbf{Entry}, che rappresenta una voce (entry) in una mappa, che può essere occupata o vacante. L'oggetto Entry fornisce un'interfaccia per gestire entrambe le situazioni in modo efficiente, evitando ricerche duplicate nella mappa.
+L’oggetto Entry mette a disposizione 2 metodi per la gestione del risultato :
+\begin{itemize}
+    \item and_modify<F>(self, f: F) in caso di successo permette di eseguire delle azioni aggiuntive sul risultato ottenuto
+    \item or_insert(self, default: V) in caso di fallimento è possibile inserire una nuova entry senza costi aggiuntivi poiché il puntatore sarà
+    già indirizzato verso una zona di memoria libera
+\end{itemize}
+
+Esempio di utilizzo di Entry:
+\begin{rustbox}
+    let mut animals = HashMap::new();
+    animals.entry("cat").or_insert(5); // Inserisce "cat" con valore 5 se non esiste
+    animals.entry("dog").and_modify(|count| *count += 1).or_insert(1); // Incrementa il conteggio di "dog" se esiste, altrimenti lo inserisce con valore 1.
+\end{rustbox}
+
+\subsection{Insiemi}
+
+\subsubsection{HashSet<T>}
+\textbf{HashSet<T>} è una collezione che rappresenta un insieme di elementi di tipo T, basato su una mappa hash. Gli elementi in un HashSet<T> sono unici e non ordinati.
+LI valori sono salvati sullo heap come una singola hash table.
+L’inserimento di una nuova entry nell’ HashSet<T> può causare la riallocazione ed il movimento dei dati
+Un HashSet<T> è implementato come un wrapper attorno al tipo HashMap<T,()>
+
+\subsubsection{BTreeSet<T>}
+\textbf{BTreeSet<T>} è una collezione che rappresenta un insieme di elementi di tipo T, basato su un albero B. Gli elementi in un BTreeSet<T> sono unici e ordinati in base al loro ordine naturale.
+L’inserimento di una nuova entry in un BTreeSet<T> può causare la riallocazione ed il movimento dei dati
+Un BTreeSet<T> è implementato come un wrapper attorno al tipo BTreeMap<T,()>
+
+\subsection{BinaryHeap<T>}
+
+E' una collezione di elementi di tipo T, i valori sono salvati nello heap e l’elemento più grande si trova sempre nella prima posizione , è un albero.
+Il tipo T deve implementare il tratto Ord
+Il metodo peek() permette di ritornare l’elemento più grande con complessità O(1)
+Nel caso peggiore, se si modifica l’elemento attraverso il metodo peek\_mut(), la complessità diventa O(log(n))
+Se stampo i valori non li vedrò ordinati dal più grande al più piccolo , l’unica cosa che sappiamo è che sicuramente i valori più grandi sono all’inizio e quello più grande in assoluto sarà i primo , poi se faccio una cosa del genere
+\begin{rustbox}
+    let mut heap = BinaryHeap::new();
+    heap.push(3);
+    heap.push(1);
+    heap.push(4);
+    heap.push(1);
+    heap.push(5);
+
+    while let Some(value) = heap.pop() {
+        println!("{}", value); // Stampa i valori in ordine decrescente dal più grande al più piccolo
+    }
+\end{rustbox}
+
+
+
+
+
+
+
+

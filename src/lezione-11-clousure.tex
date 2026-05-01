@@ -1,0 +1,193 @@
+La programmazione funzionale introduce il concetto di \textbf{funzione di ordine superiore}, funzioni i cui parametri e/o il tipo di ritorno sono a loro volta
+delle funzioni.
+Rust offre tre modi per definire funzioni di ordine superiore:
+\begin{itemize}
+    \item \textbf{Puntatori a funzione}: sono dei riferimenti a funzioni normali, che possono essere passati come argomenti o restituiti da altre funzioni.Non catturano variabili dall'ambiente circostante.
+    \item \textbf{Closure}: sono delle funzioni anonime che possono catturare variabili dal loro ambiente circostante, introdotte dalla
+    sintassi | arg1, arg2| -> Ret { corpo }.
+    \item \textbf{Trait Fn, FnMut, FnOnce}: sono dei tratti che rappresentano funzioni che possono essere chiamate in modi diversi a seconda di come catturano le variabili.Catturano variabili dall'ambiente circostante.
+\end{itemize}
+
+\subsection{Puntatori a funzione}
+
+Possiamo in Rust definire un puntatore a funzione con la sintassi \texttt{fn(A,B) -> R}, dove \texttt{A,B} sono il tipo degli argomenti e \texttt{R} è il tipo di ritorno. Ad esempio:
+\begin{rustbox}
+    fn add(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    fn mul(a: i32, b: i32) -> i32 {
+        a * b
+    }
+
+    fn choose(c : bool) -> fn(i32, i32) -> i32 { //ritorna un puntatore a funzione
+    if c {
+        add
+    } else {
+        mul
+    }
+    }
+
+    fn main() {
+        let f = choose(true); //f è un puntatore alla funzione add
+        let g = choose(false); //g è un puntatore alla funzione mul
+        println!("{}", f(2, 3)); //stampa 5
+        println!("{}", g(2, 3)); //stampa 6
+    }
+\end{rustbox}
+
+È adatto quando il comportamento da eseguire è già definito e non serve catturare lo stato.
+
+\subsection{Clousure}
+
+Una funzione lambda è una funzione anonima costituita da un blocco di codice espresso in forma letterale e può catturare variabili dal suo ambiente circostante, a
+differenza dei puntatori a funzione che non possono farlo.
+Ogni chiusura ha un tipo anonimo che implementa uno dei tratti \texttt{Fn}, \texttt{FnMut} o \texttt{FnOnce}.
+In Rust la sintassi è la seguente :
+\begin{rustbox}
+    let f = | v | { v + 1 }
+    //invocazione
+    f(5); //è come se chiamo la funzione e questa ritorna 6
+\end{rustbox}
+
+
+Una volta definita ed assegnata ad una variabile, una funzione lambda può essere invocata trattando la variabile come se fosse una funzione , ovvero facendo seguire,
+al nome della variabile la lista degli argomenti racchiusi in parentesi tonde: ad esempio, f(5);
+
+
+Tipo questa \texttt{ret\_fun()} , è una funzione che quando verrà invocata non ha parametri e ritorna una funzione.
+
+Come detto la differenza sta nella cattura delle variabili, ad esempio:
+\begin{rustbox}
+    fn add_one(x : i32) -> i32{
+        x= x + 1
+    }
+
+    fn main() {
+        let offset = 10;
+
+        let f_ptr : fn(i32) -> i32 = add_one; //puntatore a funzione, non cattura offset
+        let f_closure = |x| x + offset; //closure, cattura offset
+
+        println!("{}", f_ptr(5)); //stampa 6
+        println!("{}", f_closure(5)); //stampa 15
+    }
+\end{rustbox}
+
+\textbf{f_ptr} è un puntatore a funzione che non cattura offset, il suo risultato dipende solo dagli argomenti e da ciò che la funzione può già
+raggiungere senza cattura.
+
+\textbf{f_closure} è una chiusura che cattura offset, il suo risultato dipende dagli argomenti e anche da offset, che è una variabile definita al di fuori della
+chiusura.
+\textbf{offset} è una variabile che esiste al di fuori della chiusura, è una variabile libera nel corpo della funzione.
+Il compilatore decide come catturala e può farlo in tre modi diversi a seconda di come viene usata la variabile catturata:
+\begin{itemize}
+    \item Come riferimento condiviso
+    \item Come riferimento mutabile
+    \item Come valore (spostando la variabile nella chiusura)
+\end{itemize}
+
+Se non cattura variabili può essere convertita in un puntatore a funzione.
+Se invece cattura variabili, automaticamente implementa uno dei tratti \texttt{Fn}, \texttt{FnMut} o \texttt{FnOnce} a seconda di come cattura le variabili, e non può essere convertita in un puntatore a funzione.
+E' possibile passare una funzione lambda come argomento di una funzione da invocare o utilizzare una funzione lambda come valore di ritorno di una funzione
+\begin{rustbox}[Funzione che ritorna una funzione lambda e non cattura variabili]
+    fn ret_fun() -> fn(i32) -> i32 {
+        |v| v + 1
+    }
+\end{rustbox}
+\begin{rustbox}[Funzione che ritorna una funzione lambda e cattura variabili]
+    fn ret_closure(i : i32) -> impl Fn(i32) -> i32 {
+        move |v| v + i //la variabile i viene spostata nella chiusura, quindi la chiusura cattura i come valore.
+    }
+\end{rustbox}
+
+Altro esempio per capire meglio la cattura delle variabili:
+
+\begin{rustbox}
+    fn gen(base : String) -> impl FnMut() -> String {
+        let mut i = 0;
+        return move ||{
+            i+=1;
+            format!("{}{}" , base , i)
+        };
+    }
+
+    fn main() {
+        /*for i in 2..5 {
+            let f = |v| v * i
+            println!("i : {i} -> f(1) : {}" , f(1);
+            println!("i : {i} -> f(2) : {}" , f(2);
+        }*/
+        let mut f1 = gen("a".to_string());
+        println!("{}" , f1());
+        println!("{}" , f1());
+        println!("{}" , f1());
+        println!("{}" , f1());
+
+        let mut f2 = gen("b".to_string());
+        println!("{}" , f2());
+        println!("{}" , f2());
+        println!("{}" , f2());
+        println!("{}" , f2());
+
+
+        //output
+        //a1,a2,a3...
+        //b1,b2,b3...
+        //sono indipendenti
+    }
+\end{rustbox}
+
+La funzione gen è una funzione destinata a crearmi qualcos'altro , se invoco gen , mi ritonerà una funzione , questa funzione dentro di se possederà due cose ,
+\textbf{i e base} , tutte le volte che invochiamo gen , i diventerà più grande di 1 e poi concatenerà base con i per ottenere un valore.
+In questo modo ho creato all’interno della funzione chiamata gen , una chiusura , ovvero una funzione lamba , che però oltre a prendere i suoi parametri
+( quelli tra || ) nessuno in questo caso , si prende in ausilio 2 dati che deriva dal suo contesto , un dato dal contesto stretto ( i ) e un dato che ha come
+parametro ( base ).
+Quando Rust vede una funzione lamba ( | x | …. ) capisce automaticamente che deve costruirsi una tupla che ha dentro di se tanti campi quante sono \textbf{le variabili libere},
+che non sono quelle dentro le | |. In pratica va a guardare nel body della funzione lamba quanti sono gli identificatori che non corrispondono a nessun
+parametro formale. Internamente sostituisce nel corpo della funzione , i nomi che gli abbiamo dato con self.0 , self.1… appunto è come se fa accesso alla tupla usando
+i suoi indici. Fa si che questa tupla che si è creata implementi uno dei tratti funzionali ovvero Fn , FnMut , FnOnce.
+
+Le variabili liberi sono quelle che non compaiono nelle | | e vanno sullo stack.
+
+
+In alcuni casi ci basta che dentro la tupla ci sia una reference al dato , ma altre volte vogliamo che il dato originale abbia un tempo di vita che sia diverso e
+quindi dobbiamo gestirlo diversamente , il modo più semplice è aggiungere la parola chiave move davanti le | |. Quella parola chiave dice non prendere il reference
+alla variabile , ma prendi proprio la variabile , cioè ne deve acquisire il possesso.
+Per default tutte le variabili libere vengono catturate per riferimento(\&) , se invece vogliamo che vengano catturate per valore , dobbiamo usare la parola chiave \textbf{move}.
+
+Se occorre modificare una variabile catturata per riferimento, allora la chiusura deve catturarla per mutabile (&mut), e quindi deve essere dichiarata come mutabile, let mut f = |x| { … }.
+
+Se vogliamo che una chiusura caturi una variabile per valore, possiamo usare la parola chiave \textbf{move} ad esempio: let f = move |x| { … }.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/cattura_variabili.png}
+    \caption{Cattura variabili liberi per riferimento vs cattura variabili liberi per valore}
+\end{figure}
+
+\subsection{Tratti funzionali}
+
+I tratti funzionali sono tre tratti predefiniti in Rust che rappresentano funzioni che possono essere chiamate in modi diversi a seconda di come catturano le variabili:
+\begin{itemize}
+    \item \textbf{Fn}: rappresenta funzioni che possono essere chiamate più volte senza modificare il loro stato interno. Cattura variabili per riferimento condiviso (&).
+    \item \textbf{FnMut}: rappresenta funzioni che possono essere chiamate più volte ma che possono modificare il loro stato interno. Cattura variabili per riferimento mutabile (&mut).
+    \item \textbf{FnOnce}: rappresenta funzioni che possono essere chiamate solo una volta, poiché consumano le variabili che catturano. Cattura variabili per valore (move).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/gerarchia_tratti_funzionalo.png}
+    \caption{Gerarchia dei tratti funzionali}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/fnonce_fnmut}
+    \caption{FnOnce vs FnMut}
+\end{figure}
+
+
+
+
+

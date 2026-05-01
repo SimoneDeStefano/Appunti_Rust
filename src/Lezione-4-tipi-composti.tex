@@ -1,0 +1,311 @@
+\subsection{Struct}
+
+Una struct è un costrutto che permette di rappresentare un blocco di memoria in cui sono disposti,consecutivamente,
+una serie di campi il cui nome e tipo sono indicati dal programmatore
+
+Ogni volta che definiamo una struct, arricchiamo il sistema dei tipi di Rust.
+
+\begin{rustbox}[Struct in Rust]
+    struct Player {
+        name : String ,
+        health : i32 ,
+        level : u8 ,
+    }
+\end{rustbox}
+
+
+\domanda{Cosa succede quando dichiaro una struct?}
+
+Succede che viene allocata memoria pari alla somma di tutti i campi nella struct più un delta nel caso in cui bisogna garantire un’allineamento.
+Esempio, questa struct è grande 29byte(string 24 byte + i32 = 4 byte + 1 byte) ma è un numero scomodo quindi il compilatore aggiunge ulteriori 3 byte di padding per
+arrivare a 32 byte che è più comodo da gestire essendo una potenza del 2.
+
+Si istanzia una \textbf{struct} tramite un blocco preceduto dal nome della struttura,contenete un valore per ciascun tipo in questo modo:
+\begin{rustbox}[Istanzazione di una Struct]
+    let mut s = Player{ name : "Mario".to_string() , health : 25 , level : 1};
+\end{rustbox}
+
+Oppure se il nome del valore coincide con quello del campo della struct è possibile abbreviare la notazione in questo modo:
+
+\begin{rustbox}[Istanzazione di una Struct]
+    let name = "Mario".to_string();
+    ...
+    let mut s = Player{ name , health , level};
+\end{rustbox}
+
+Si può anche istanziare una nuova strcut a partire da un'altra dello stesso tipo,i campi omessi ricavano i loro valori dalla struct ricevuta
+
+\begin{rustbox}[Istanzazione di una Struct]
+    let mut s1 = Player{ name : "Paolo".to_string() , ..s};
+\end{rustbox}
+
+Si accede ai campi della struct con la notazione puntata in questo modo:
+\begin{rustbox}[Istanzazione di una Struct]
+    println!("Player {} has health {}" , s.name , s.health);
+    s.level += 1; //ovviamente s deve essere mutabile per essere incrementata
+\end{rustbox}
+
+\nota{Se creiamo il tipo Point che ha campi x , y di tipo interi e poi dichiariamo il tipo Beta con gli stessi campi
+Point e Beta sono la stessa cosa perchè hanno la stessa struttura(Typescript), questo non vale in Rust perchè si basa sui nomi della struct Rust
+anche se hanno campi totalmente uguali}
+
+Le struct possono essere definite in 3 modi :
+\begin{itemize}
+    \item Simile al C , dove i campi hanno tutti un nome esplicito
+    \item L’altro modo è un ibrido con le tuple , ovvero posso definire la struct invece che con le {} con le () , significa che questa struct continuerà ad avere un certo numero di campi , ma questi campi non hanno un nome , in pratica indichiamo solo il tipo del campo senza dargli un nome
+    E' utile quando la semantica del dato è ben chiara, come ad esempio quando definiamo una Struct per un Punto o un numero immaginario.Non cambia nulla rispetto al primo caso.
+    Fanno le stesse cose anche a livello di memoria cambia solo che scriviamo meno codice al massimo.
+    \item Si può anche definire una struct vuota , che non alloca memoria. Questo ci permette di gestire un vettore di cose di quel tipo ( Empty). Ma come è fatto un vettore di cose che hanno dimensione 0? E’ solo un contatore , non alloca memoria , ma ha solo il conteggio di quante sono.
+    Analogo al tipo \textbf{()}.
+\end{itemize}
+
+\begin{rustbox}[Istanzazione di una Struct]
+    //Primo modo di definire le struct in Rust
+    struct Player {
+        name : String ,
+        health : i32 ,
+        level : u8 ,
+    }
+    //----------------------------------------------------------
+    //Secondo modo
+    strcut Playground(String , u32 , u32 );
+    //------------------------------------------------------------
+    //Terzo modo , struct vuota
+    struct Empty;
+\end{rustbox}
+
+\subsection{Rappresentazione in memoria di una Struct}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Struct_in_memoria} % Ridimensiona
+    \caption{Rappresentazione in memoria di una Struct}
+\end{figure}
+
+
+Rust deve garantire che i singoli campi rispettino i vincoli di allineamento , quindi un vettore o una stringa può solo cominciare a indirizzi che sono multipli di 8 ,
+un intero a 32bit può cominciare a solo a indirizzi che sono multipli di 4.Un intero a 16bit può iniziare solo a multipli di 2 e cosi via.
+In pratica ogni campo in base al proprio tipo richiede che l’indirizzo a cui viene collocato sia multiplo di una data potenza di 2.
+Se ho bisogno di garantirmi il controllo su come è veramente disposta la memoria posso anteporre alla definizione della struct \textbf{#[repr(C)]},
+questa parola chiave forza il compilatore a comportarsi o meglio gestire la memoria come farebbe il C. In questo modo so che quella struct se la passo a una
+libreria scritta in C , capisce cosa c’è dentro.
+In assenza di tale attributo, viene assunta la rappresentazione di default, che lascia libero il compilatore di riordinare la sequenza dei campi, per ottimizzare l’accesso.
+La funzione \textbf{ std::mem::align\_of\_val(...) } permette di conoscere l’allineamento richiesto da un particolare valore, e ci torna \textbf{1} se il valore passato può cominciare da
+un indirizzo qualunque, \textbf{2} se può iniziare solo a un indirizzo pari, \textbf{4} se può inizirare solo a un indirizzo multiplo di 4, \textbf{8} se può inizirare solo a un indirizzo multiplo di 8,
+mentre la funzione \textbf{std::mem::size\_of\_val(...)} ne indica la dimensione.I vincoli di allineamento dipendono dalla piattaforma di esecuzione (modello di CPU)
+
+\subsection{Visibilità di una Struct}
+
+Sia la Struct nel suo complesso , sia i singoli campi possono essere preceduti da un modificatore di visibilità chiamato PUB , di default i campi e le struct nel loro
+complesso sono considerati privati, privato qui significa che appartiene al modulo, quindi finché il mio programma è tutto racchiuso in un unico modulo il concetto di privacy non esiste ,
+ma se il mio programma ha più moduli , quello che è descritto in un modulo non è visibile all’altro almeno che non rendiamo quei campi pubblici.
+
+\begin{rustbox}[Esempio Struct PUB]
+    //---------------esempio di codice che è tutto nello stesso modulo
+    struct Test {
+        a : i32 ,
+        b : bool ,
+    }
+
+    fn main(){
+        let t = Test { a 12 , b : false }
+    }
+    //-----------esempio di codice che è in diversi moduli, cosi non posso più accedere a Test
+    mod Module1{
+        pub struct Test {
+            pub a : i32 ,
+            pub b : bool ,
+        }
+        //se nella graffe del modulo creo una funzione che usa Test va tutto ok tipo cosi
+        fn f(){
+            let t = Test{ a : 1 , b : false };
+        }
+    }
+
+    use module1::Test; //cosi posso usarlo , ma devo rende pub la struct test e tutti i suoi campi
+
+    fn main(){
+        let t = Test { a 12 , b : false }
+    }
+\end{rustbox}
+
+È possibile avere una \textbf{Struct} che sia \textbf{PUB} senza che i suoi campi lo siano,
+significa che possiamo manipolare la struct senza vedere cosa c'è dentro.
+La stessa cosa che fa Vec<T> , è una struct PUB , i cui campi non sono pubblici e quindi non possiamo manipolarli noi, ma se li manipola lui
+per fatti suoi.Quando vogliamo una cosa del genere facciamo cosi definiamo PUB solo la struct, non abbiamo visibilità di cosa c'è dentro.
+Questo appena detto permette di implementare il meccanismo di \textbf{incapsulamento}, per essere efficace, occorre però poter associare un insieme di comportamenti
+(metodi) alla struct.
+
+\subsection{Metodi associati a una Struct}
+
+\nota{Rust non è un linguaggio orientato agli oggetti, \textbf{non ha il concetto di classe}, ha alcune caratteristiche in comune come il concetto \textbf{Incapsulamento} e
+\textbf{Polimorfismo} , ma non ha il concetto di \textbf{ereditarietà}.}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Esempio_impl_Struct} % Ridimensiona
+    \caption{Metodi associati a una Struct}
+\end{figure}
+
+Un metodo viene invocato a partire da un'istanza del tipo a cui è legato, in questo modo \textbf{instance.method()},dove \textbf{instance} è una variabile del tipo dato(detto
+\textbf{ricevitore}) e \textbf{method} è il nome della funzione.
+
+Il metodo ha accesso a tutto il contenuto della struct ha accesso sia ai campi pubblici che ai campi privati, questo ci da la possibilità di implementare l'incapsulamento come ci aspettiamo.
+A differenza di quanto avviene in altri linguaggi, in cui struttura e comportamento sono definiti contestualmente in un unico blocco (classe), in Rust la definizione
+dei metodi associati ad una struct avviene separatamente, in un blocco di tipo \textbf{impl}.Le funzioni le cataloghiamo in due modi:
+\begin{itemize}
+    \item Le funzioni presenti in tale blocco il cui primo parametro sia \textbf{self} (una parola chiave che rappresenta l’istanza del tipo di cui si sta facendo
+    l’implementazione), \textbf{&self} o \textbf{&mut self} diventano \textbf{metodi} (self corrisponde grosso modo a quello che in altri linguaggi ad oggetti viene
+    chiamato this).Se presente compare sempre come primo parametro.I parametri di seguito elencati hanno funzioni diversi:
+    \begin{itemize}
+        \item \textbf{self} indica che il ricevitore viene passato per movimento, di fatto consumando il contenuto della variabile: è una forma contratta della
+        notazione self: Self
+        \item \textbf{&self} indica che il ricevitore viene passato per riferimento condiviso: è una forma contratta di self: &Self
+        \item \textbf{&mut self} indica che il ricevitore viene passato per riferimento esclusivo: è una forma contratta di self: &mut Self
+    \end{itemize}
+    \item Le funzioni che non hanno come primo parametro \textbf{self} sono dette \textbf{funzioni associate}
+    e svolgono il ruolo giocato dai costruttori e dai metodi statici nei linguaggi ad oggetti.È un metodo che posso chiamare in assenza di un ricevitore.
+    Sono:
+    \begin{itemize}
+        \item \textbf{Costruttori} se ritornano \textbf{Self}
+        \item \textbf{Metodi statici} generici
+    \end{itemize}
+
+    Queste funzioni le invochiamo nel seguente modo : \textbf{Nome_Struct::metodo(..)}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/semantica_self}    % Ridimensiona
+    \caption{Uso di Self}
+\end{figure}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/semantica_self_main}    % Ridimensiona
+    \caption{Uso delle funzioni nel main}
+\end{figure}
+
+\begin{rustbox}[Esempio di metodi associati a una Struct]
+    pub struct Point {
+        x: i32,           // campo privato
+        y: i32 // campo privato
+    }
+
+    impl Point {
+        pub fn new(x:i32, y:i32) -> Self { //metodo statico non ha self,costrutture
+        Point{x,y}
+        }
+
+        pub fn length(&self) -> i32 {
+            ( self.x*self.x +
+            self.y*self.y ).isqrt()
+        }
+    }
+
+    let p1 = Point::new(3, 4); // OK
+
+    // questo è possibile solo nello stesso modulo
+    // o in un sottomodulo di quello in cui
+    // è stato definito Point
+    let p2 = Point { x: 3, y: 4 };
+
+    let m1 = p1.length(); // 5
+
+    let m2 = Point::length(&p1); // 5
+\end{rustbox}
+
+\subsubsection{Costruttori}
+
+\textbf{In Rust non esiste il concetto di costruttore.}Qui qualunque metodo interno al blocco \textbf{impl} che ritorna \textbf{Self}(S maiscula qui, indica il tipo della struct che stiamo implementando)
+può fare le veci di un costruttore.
+Per convenzione il meotodo si chiama \textbf{pub fn new()-> Self{...}} ma non per forza dobbiamo chiamarla cosi è solo una convenzione.
+Poiché Rust non supporta \textbf{l'overloading} delle funzioni, se servono più funzioni di inizializzazione, ciascuna di esse avrà un nome differente: in questo caso la
+convenzione è utilizzare un pattern come \textbf{pub fn with\_details(...) -> Self {...}}.
+
+\subsubsection{Distruttori}
+
+Rust segue il paradigma \textbf{RAII}, ovvero l'acquisizione delle risorse avviene alla creazione, il rilascio alla distruzione.
+Rust gestisce il rilascio di risorse contenute in un’istanza attraverso il tratto \textbf{Drop}, tale tratto è formato da una sola funzione \textbf{drop(&mut self) → ()}.
+
+Il tratto Drop è \textbf{mutuamente esclusivo} con il tratto Copy , se un tipo implementa il primo non può implementare l’altro e viceversa. Proprio per poter implementare
+correttamente il concetto di RAII , devo essere sicuro però che per ogni costruzione ci sia una sola invocazione a DROP , per questo motivo COPY non può esistere con
+DROP , perchè se potesse esistere con DROP , io a seguito del COPY avrei una costruzione originale e una copia , in pratica sono 2 entità separate entrambe si
+distruggerebbero.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/trait_drop}    % Ridimensiona
+    \caption{Uso del tratto drop}
+\end{figure}
+
+
+\nota{Le Struct sono chiamate \textbf{tipi prodotto} perchè il loro dominio è il prodotto cartesiano del dominio di tutti i loro campi}
+
+\subsection{Enum}
+
+Enum è una sequenza di etichette a cui è possibile legare dei metodi sempre usando la parola chiave impl come nelle struct
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/enum}    % Ridimensiona
+    \caption{Enum}
+\end{figure}
+
+\subsubsection{Rappresentazione in memoria}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Enum_in_memoria}    % Ridimensiona
+    \caption{Rappresentazione in memoria di un Enum}
+\end{figure}
+
+Le Enum in memoria di solito hanno un primo byte che indica in quale delle alternative sono , e i byte successivi in cui viene racchiusa la struttura. In questo caso Square è indicato come 0 , Point come 1 e Empty come 2.
+
+\domanda{Quanto è grande complessivamente Enum? }
+
+È grande quanto il più grande campo presente all’interno dell'enum , in questo caso è grande quanto square.
+
+\nota{Le Enum sono chiamate \textbf{tipi somma} perchè il loro dominio è l'unione(somma) del dominio di tutti i loro campi}
+
+\subsection{Parola chiave : match}
+
+Il costrutto match si presta particolarmente ad essere usato con enum
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/match}    % Ridimensiona
+    \caption{Match}
+\end{figure}
+
+\subsection{Costrutto : if let <pattern> = <value> e while let <pattern> = <value> }
+
+Tali costrutti verificano se il valore fornito corrisponda o meno al pattern indicato e, nel caso, eseguono le necessarie assegnazioni alle variabili
+contenute nel pattern.
+È come un match ma invece di dover esplicitare tutte le clausole ne esplicitiamo solo un caso come nel esempio, dove se Shape è un uno Square che racchiude s allora eseguo delle operazioni
+altrimenti vado avanti.Utile quando vogliamo trovare solo un alternativa invece che controllarle tutte come per il match
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/if_let}    % Ridimensiona
+    \caption{If let}
+\end{figure}
+
+\subsection{Destrutturazione di una struct}
+
+
+La destrutturazione è anche utile per ottenere un “parsing” di una struttura, così da gestirne più facilmente i campi, estraendoli in contenitori singoli da
+trattare separatamente.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/destrutturazione}    % Ridimensiona
+    \caption{Esempio di destrutturazione di una struct}
+\end{figure}
+
+
+
+
+
+
+

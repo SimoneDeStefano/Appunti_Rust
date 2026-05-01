@@ -1,0 +1,139 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\contentsline {section}{\numberline {1}Lezione 1 - Allocazione della memoria}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Spazio di indirizzamento virtuale}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Stack and Heap}{6}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}Comandi equivalenti Linux / Windows per analizzare i processi}{8}{subsubsection.1.2.1}%
+\contentsline {subsubsection}{\numberline {1.2.2}Visualizzare i moduli o le librerie caricati}{9}{subsubsection.1.2.2}%
+\contentsline {subsubsection}{\numberline {1.2.3}Informazioni dettagliate su un processo}{10}{subsubsection.1.2.3}%
+\contentsline {subsubsection}{\numberline {1.2.4}Monitorare i processi in modo interattivo}{10}{subsubsection.1.2.4}%
+\contentsline {subsubsection}{\numberline {1.2.5}Osservazione importante}{10}{subsubsection.1.2.5}%
+\contentsline {subsubsection}{\numberline {1.2.6}Tabella riassuntiva}{11}{subsubsection.1.2.6}%
+\contentsline {paragraph}{\numberline {1.2.6.1}Conclusione}{11}{paragraph.1.2.6.1}%
+\contentsline {subsection}{\numberline {1.3}Variabili}{11}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Puntatori}{11}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Lezione 2 - Introduzione a Rust}{13}{section.2}%
+\contentsline {section}{\numberline {3}Lezione 3 - Possesso}{14}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Possesso}{14}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Movimento}{15}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Copia}{17}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Clone}{19}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Box<T>}{20}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Riferimenti}{21}{subsection.3.6}%
+\contentsline {subsubsection}{\numberline {3.6.1}Tempo di vita dei riferimenti}{24}{subsubsection.3.6.1}%
+\contentsline {subsubsection}{\numberline {3.6.2}Confronto tra riferimenti}{27}{subsubsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.7}Slice}{28}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Lezione 4 - Tipi Composti}{29}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Struct}{29}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Rappresentazione in memoria di una Struct}{31}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Visibilità di una Struct}{31}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Metodi associati a una Struct}{32}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Costruttori}{34}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Distruttori}{35}{subsubsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.5}Enum}{35}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Rappresentazione in memoria}{36}{subsubsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.6}Parola chiave : match}{36}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Costrutto : if let <pattern> = <value> e while let <pattern> = <value> }{36}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}Destrutturazione di una struct}{37}{subsection.4.8}%
+\contentsline {section}{\numberline {5}Lezione 5 - Gestione degli errori}{37}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Gestione degli errori}{37}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Result<T,E> e Option<T>}{37}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Propagare gli errori}{38}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Propagare errori eterogenei}{39}{subsubsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.4}{write!} vs {println!} vs {format!} in Rust}{40}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}{println!}}{40}{subsubsection.5.4.1}%
+\contentsline {subsubsection}{\numberline {5.4.2}{write!}}{40}{subsubsection.5.4.2}%
+\contentsline {subsubsection}{\numberline {5.4.3}{format!}}{41}{subsubsection.5.4.3}%
+\contentsline {subsubsection}{\numberline {5.4.4}Regola pratica}{41}{subsubsection.5.4.4}%
+\contentsline {section}{\numberline {6}Lezione 6 - Modularità}{42}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Package, crate e moduli}{42}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}Package}{42}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\numberline {6.1.2}Crate}{43}{subsubsection.6.1.2}%
+\contentsline {subsubsection}{\numberline {6.1.3}Modulo}{43}{subsubsection.6.1.3}%
+\contentsline {subsubsection}{\numberline {6.1.4}Differenza essenziale}{44}{subsubsection.6.1.4}%
+\contentsline {subsubsection}{\numberline {6.1.5}Schema riassuntivo}{44}{subsubsection.6.1.5}%
+\contentsline {subsubsection}{\numberline {6.1.6}Esempio completo}{45}{subsubsection.6.1.6}%
+\contentsline {subsubsection}{\numberline {6.1.7}Osservazione importante}{45}{subsubsection.6.1.7}%
+\contentsline {subsubsection}{\numberline {6.1.8}In pratica}{46}{subsubsection.6.1.8}%
+\contentsline {paragraph}{\numberline {6.1.8.1}Sintesi finale.}{46}{paragraph.6.1.8.1}%
+\contentsline {subsection}{\numberline {6.2}Organizzazione del codice}{46}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Più eseguibili nello stesso package}{47}{subsection.6.3}%
+\contentsline {paragraph}{\numberline {6.3.0.1}Esempio di struttura}{47}{paragraph.6.3.0.1}%
+\contentsline {subsection}{\numberline {6.4}Moduli e visibilità}{47}{subsection.6.4}%
+\contentsline {paragraph}{\numberline {6.4.0.1}Esempio}{48}{paragraph.6.4.0.1}%
+\contentsline {subsection}{\numberline {6.5}Cammini: assoluti e relativi}{48}{subsection.6.5}%
+\contentsline {paragraph}{\numberline {6.5.0.1}Cammino assoluto}{48}{paragraph.6.5.0.1}%
+\contentsline {paragraph}{\numberline {6.5.0.2}Cammino relativo}{49}{paragraph.6.5.0.2}%
+\contentsline {subsection}{\numberline {6.6}Use e re-export}{49}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}Moduli e file sorgente}{49}{subsection.6.7}%
+\contentsline {paragraph}{\numberline {6.7.0.1}1. Nello stesso file del modulo genitore}{49}{paragraph.6.7.0.1}%
+\contentsline {paragraph}{\numberline {6.7.0.2}2. In un file separato}{50}{paragraph.6.7.0.2}%
+\contentsline {paragraph}{\numberline {6.7.0.3}3. In una sotto-cartella}{50}{paragraph.6.7.0.3}%
+\contentsline {paragraph}{\numberline {6.7.0.4}Esempio di struttura}{50}{paragraph.6.7.0.4}%
+\contentsline {subsection}{\numberline {6.8}Librerie}{50}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}Librerie interne ed esterne}{51}{subsection.6.9}%
+\contentsline {subsection}{\numberline {6.10}Collegamento delle librerie}{51}{subsection.6.10}%
+\contentsline {subsection}{\numberline {6.11}Interoperabilità}{52}{subsection.6.11}%
+\contentsline {paragraph}{\numberline {6.11.0.1}Esempio Rust}{52}{paragraph.6.11.0.1}%
+\contentsline {paragraph}{\numberline {6.11.0.2}Esempio Cargo.toml}{52}{paragraph.6.11.0.2}%
+\contentsline {subsection}{\numberline {6.12}Preludio}{52}{subsection.6.12}%
+\contentsline {subsection}{\numberline {6.13}Clap}{52}{subsection.6.13}%
+\contentsline {paragraph}{\numberline {6.13.0.1}Esempio}{53}{paragraph.6.13.0.1}%
+\contentsline {section}{\numberline {7}Lezione 7 - Polimorfismo e Trait}{53}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Tratto}{53}{subsection.7.1}%
+\contentsline {subsubsection}{\numberline {7.1.1}Tratti nella libreria standard}{58}{subsubsection.7.1.1}%
+\contentsline {paragraph}{\numberline {7.1.1.1}Tratti per il confronto di valori}{59}{paragraph.7.1.1.1}%
+\contentsline {paragraph}{\numberline {7.1.1.2}Tratto Display e Debug}{59}{paragraph.7.1.1.2}%
+\contentsline {paragraph}{\numberline {7.1.1.3}Tratto Clone e Copy}{60}{paragraph.7.1.1.3}%
+\contentsline {paragraph}{\numberline {7.1.1.4}Tratto Drop}{60}{paragraph.7.1.1.4}%
+\contentsline {paragraph}{\numberline {7.1.1.5}Tratto From e Into}{61}{paragraph.7.1.1.5}%
+\contentsline {paragraph}{\numberline {7.1.1.6}Tratto FromStr}{62}{paragraph.7.1.1.6}%
+\contentsline {subsection}{\numberline {7.2}Programmazione Generica}{63}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Lezione 8 - Test}{64}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Test di unità}{64}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Test di integrazione}{65}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Test complessivi(end-to-end)}{66}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Sintassi dei test}{66}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Libreria rstest}{67}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Lezione 9 - Collezioni di dati}{68}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Vec<T>}{69}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}VecDeque<T>}{70}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}LinkedList<T>}{70}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Mappe}{71}{subsection.9.4}%
+\contentsline {subsubsection}{\numberline {9.4.1}HashMap<K, V>}{71}{subsubsection.9.4.1}%
+\contentsline {subsubsection}{\numberline {9.4.2}BTreeMap<K, V>}{71}{subsubsection.9.4.2}%
+\contentsline {subsection}{\numberline {9.5}Sistema di Ownership per le mappe}{71}{subsection.9.5}%
+\contentsline {subsection}{\numberline {9.6}Entry<'a, K, V>}{72}{subsection.9.6}%
+\contentsline {subsection}{\numberline {9.7}Insiemi}{72}{subsection.9.7}%
+\contentsline {subsubsection}{\numberline {9.7.1}HashSet<T>}{72}{subsubsection.9.7.1}%
+\contentsline {subsubsection}{\numberline {9.7.2}BTreeSet<T>}{73}{subsubsection.9.7.2}%
+\contentsline {subsection}{\numberline {9.8}BinaryHeap<T>}{73}{subsection.9.8}%
+\contentsline {section}{\numberline {10}Lezione 10 - File I/O}{73}{section.10}%
+\contentsline {subsection}{\numberline {10.1}File e FileSystem}{73}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Percorsi}{74}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Navigare il FileSystem}{74}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Aprire un file}{74}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}Tratti relativi all'I/O}{75}{subsection.10.5}%
+\contentsline {subsubsection}{\numberline {10.5.1}Tratto \texttt {Read}}{75}{subsubsection.10.5.1}%
+\contentsline {subsubsection}{\numberline {10.5.2}Tratto \texttt {BufRead}}{75}{subsubsection.10.5.2}%
+\contentsline {subsubsection}{\numberline {10.5.3}Tratto \texttt {Write}}{75}{subsubsection.10.5.3}%
+\contentsline {subsubsection}{\numberline {10.5.4}Tratto \texttt {Seek}}{75}{subsubsection.10.5.4}%
+\contentsline {subsection}{\numberline {10.6}Framework Serde}{76}{subsection.10.6}%
+\contentsline {subsubsection}{\numberline {10.6.1}Esempio con JSON}{76}{subsubsection.10.6.1}%
+\contentsline {section}{\numberline {11}Lezione 11 - Chiusure}{77}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Puntatori a funzione}{77}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Clousure}{78}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Tratti funzionali}{80}{subsection.11.3}%
+\contentsline {section}{\numberline {12}Lezione 12 - Iteratori}{81}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Tratto Iterator}{82}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}IntoIterator}{83}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Adattatori di iteratore}{84}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Consumatori di iteratore}{86}{subsection.12.4}%
+\contentsline {subsubsection}{\numberline {12.4.1}Punto chiave}{87}{subsubsection.12.4.1}%
+\contentsline {section}{\numberline {13}Lezione 13 - Smart Pointer}{88}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Box<T>}{88}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Rc<T>}{89}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}Weak<T>}{91}{subsection.13.3}%
+\contentsline {subsection}{\numberline {13.4}Cell<T>}{92}{subsection.13.4}%
+\contentsline {subsection}{\numberline {13.5}RefCell<T>}{93}{subsection.13.5}%
+\contentsline {subsection}{\numberline {13.6}Cow<'a,B>}{94}{subsection.13.6}%

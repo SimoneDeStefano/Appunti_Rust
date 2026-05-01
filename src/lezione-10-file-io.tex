@@ -1,0 +1,257 @@
+ % -------------------------------------------------------
+
+\subsection{File e FileSystem}
+
+
+Spesso le applicazioni hanno la necessità di mantenere informazioni nel tempo. Il modo base con cui i sistemi operativi offrono la persistenza è tramite il concetto di \textbf{file}. Rust mette a disposizione meccanismi per accedere ai filesystem che, pur essendo presenti in tutti i S.O., differiscono nelle varie installazioni. Per ogni volume è presente una cartella radice (es.\ \texttt{C:\textbackslash}, \texttt{D:\textbackslash}) e i singoli file dispongono di metadati come il possessore e i diritti di accesso.
+
+
+\begin{itemize}
+
+    \item Esistono i cosiddetti \textbf{finti file}: elementi che appaiono come parte del filesystem ma in realtà non risiedono su disco.
+
+    \item Un file è un'astrazione offerta dal S.O.\ che lega un blocco di byte di dimensione arbitraria a un nome. I nomi sono organizzati in una struttura gerarchica di cartelle/directory che permette di identificare uno specifico file tramite il suo \textbf{path} (cammino dalla radice).
+
+    \item Ad ogni file sono associati \textbf{vincoli di sicurezza}: solo chi dispone delle necessarie autorizzazioni può leggere, scrivere o eseguire il file.
+
+    \item In Rust, l'astrazione principale per un file aperto è la struct \texttt{std::fs::File}.
+
+\end{itemize}
+
+
+% -------------------------------------------------------
+
+\subsection{Percorsi}
+
+
+Rust introduce due tipi dedicati ai percorsi, analoghi alla coppia \texttt{str}/\texttt{String}:
+
+
+\begin{itemize}
+
+    \item \texttt{std::path::\textbf{Path}}: analogamente a \texttt{str}, è \textit{unsized} e accessibile in sola lettura (non si ha il possesso, non si può modificare).
+
+    \item \texttt{std::path::\textbf{PathBuf}}: analogamente a \texttt{String}, possiede il proprio contenuto e può essere modificato.
+
+\end{itemize}
+
+
+% -------------------------------------------------------
+
+\subsection{Navigare il FileSystem}
+
+
+Il modulo \texttt{std::fs} offre diverse funzioni per operare sul filesystem, tra cui:
+
+
+\begin{itemize}
+
+    \item \texttt{fs::read\_dir(path)} — elenca il contenuto di una directory.
+
+    \item \texttt{fs::create\_dir(path)} / \texttt{fs::create\_dir\_all(path)} — crea una o più directory.
+
+    \item \texttt{fs::remove\_dir(path)} / \texttt{fs::remove\_dir\_all(path)} — rimuove directory.
+
+    \item \texttt{fs::remove\_file(path)} — elimina un file.
+
+    \item \texttt{fs::copy(src, dst)} — copia un file.
+
+    \item \texttt{fs::rename(src, dst)} — rinomina o sposta un file.
+
+    \item \texttt{fs::metadata(path)} — legge i metadati di un file o directory.
+
+\end{itemize}
+
+
+% -------------------------------------------------------
+
+\subsection{Aprire un file}
+
+
+Per aprire un file si usa \texttt{std::fs::File}:
+
+
+\begin{verbatim}
+
+use std::fs::File;
+
+use std::io::{BufRead, BufReader};
+
+
+let file = File::open("percorso/file.txt").unwrap();
+
+let reader = BufReader::new(file);
+
+
+for line in reader.lines() {
+
+    println!("{}", line.unwrap());
+
+}
+
+\end{verbatim}
+
+
+\begin{itemize}
+
+    \item \texttt{read\_to\_string} legge l'intero contenuto del file in una \texttt{String}.
+
+    \item \texttt{BufReader} permette di leggere il file \textbf{riga per riga}, in modo più efficiente per file di grandi dimensioni.
+
+\end{itemize}
+
+
+% -------------------------------------------------------
+
+\subsection{Tratti relativi all'I/O}
+
+
+I tratti principali offerti da Rust per l'I/O sono \texttt{Read}, \texttt{BufRead}, \texttt{Write} e \texttt{Seek}. Possono essere importati tutti insieme con:
+
+
+\begin{verbatim}
+
+use std::io::prelude::*;
+
+\end{verbatim}
+
+
+In caso di errore durante le operazioni di I/O viene ritornata una variante dell'enum \texttt{ErrorKind}. La variante \texttt{ErrorKind::Interrupted} indica un errore \textbf{non fatale}, gestibile riprovando l'operazione.
+
+\subsubsection{Tratto \texttt{Read}}
+
+Permette la lettura di byte da una sorgente generica. I metodi principali sono:
+
+\begin{itemize}
+
+    \item \texttt{read(\&mut buf)} — legge bytes nel buffer; restituisce il numero di byte letti.
+
+    \item \texttt{read\_to\_end(\&mut buf)} — legge fino alla fine della sorgente.
+
+    \item \texttt{read\_to\_string(\&mut s)} — legge tutto il contenuto come stringa UTF-8.
+
+    \item \texttt{read\_exact(\&mut buf)} — legge esattamente \texttt{buf.len()} byte.
+
+\end{itemize}
+
+\subsubsection{Tratto \texttt{BufRead}}
+
+Estende \texttt{Read} aggiungendo un buffer interno. I metodi principali sono:
+
+\begin{itemize}
+
+    \item \texttt{read\_line(\&mut s)} — legge una riga incluso il carattere \texttt{\textbackslash n}.
+
+    \item \texttt{lines()} — restituisce un iteratore sulle righe del file.
+
+    \item \texttt{fill\_buf()} / \texttt{consume(amt)} — accesso diretto al buffer interno.
+
+\end{itemize}
+
+\subsubsection{Tratto \texttt{Write}}
+
+Permette la scrittura di byte su una destinazione generica. I metodi principali sono:
+
+\begin{itemize}
+
+    \item \texttt{write(\&buf)} — scrive parte del buffer; restituisce i byte scritti.
+
+    \item \texttt{write\_all(\&buf)} — scrive \textbf{tutto} lo slice di byte (parametro di tipo \texttt{\&[u8]}).
+
+    \item \texttt{flush()} — forza lo svuotamento del buffer interno verso la destinazione.
+
+\end{itemize}
+
+\subsubsection{Tratto \texttt{Seek}}
+
+Permette di \textbf{posizionarsi} in un punto arbitrario del file, abilitando lettura e scrittura ovunque (non solo in fondo). Il metodo principale è:
+
+\begin{itemize}
+
+    \item \texttt{seek(SeekFrom::Start(n))} — si sposta a \texttt{n} byte dall'inizio.
+
+    \item \texttt{seek(SeekFrom::End(n))} — si sposta a \texttt{n} byte dalla fine.
+
+    \item \texttt{seek(SeekFrom::Current(n))} — si sposta di \texttt{n} byte dalla posizione corrente.
+
+\end{itemize}
+
+
+% -------------------------------------------------------
+
+\subsection{Framework Serde}
+
+
+Rust mette a disposizione il framework \textbf{Serde}, il cui scopo è generare implementazioni efficienti di funzioni di \textbf{serializzazione} e \textbf{deserializzazione} di strutture dati arbitrarie verso formati standard quali JSON, CSV, Avro, BSON, YAML e altri.
+
+
+\begin{itemize}
+
+    \item \textbf{Serializzazione}: trasforma il dato dal formato interno di Rust a un formato esterno (es.\ JSON).
+
+    \item \textbf{Deserializzazione}: operazione inversa, da formato esterno al formato interno di Rust.
+
+\end{itemize}
+
+
+Serde definisce i tratti \texttt{serde::Serialize} e \texttt{serde::Deserialize} e offre:
+
+\begin{itemize}
+
+    \item Implementazioni predefinite per i tipi elementari e per \texttt{String}, \texttt{\&str}, \texttt{Vec<T>}, \texttt{HashMap<K,V>}, \ldots
+
+    \item La macro \texttt{\#[derive(Serialize, Deserialize)]} per generare automaticamente, a tempo di compilazione, l'implementazione dei tratti sui tipi definiti dall'utente.
+
+\end{itemize}
+
+\subsubsection{Esempio con JSON}
+
+
+\begin{verbatim}
+
+use serde::{Serialize, Deserialize};
+
+
+#[derive(Serialize, Deserialize, Debug)]
+
+struct Test {
+
+    alfa: i32,
+
+    beta: String,
+
+}
+
+
+impl Test {
+
+    fn new(alfa: i32, beta: String) -> Self {
+
+        Self { alfa, beta }
+
+    }
+
+}
+
+
+fn main() -> serde_json::Result<()> {
+
+    let t = Test::new(32, "hello".to_string());
+
+    let v = vec![t];
+
+    let s = serde_json::to_string(&v)?;
+
+    println!("{}", s);
+
+    Ok(())
+
+}
+
+\end{verbatim}
+
+
+Il vettore \texttt{v} viene serializzato in una stringa JSON e stampato a schermo. Per deserializzare si usa \texttt{serde\_json::from\_str(\&s)}.
+
+
+

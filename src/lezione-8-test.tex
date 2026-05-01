@@ -1,0 +1,176 @@
+\subsection{Test di unità}
+I test di unità sono progettati per verificare il corretto funzionamento di singole unità di codice, come funzioni o moduli.
+In Rust, i test di unità vengono generalmente scritti all'interno dello stesso file del codice che si desidera testare, utilizzando la macro `#[cfg(test)]`
+per indicare che il codice all'interno del modulo è destinato solo ai test,informando il compilatore di escluderlo dalla compilazione normale, ma
+che il codice contenuto al suo interno deve essere incluso solo quando la compilazione avviene con il comando \textbf{cargo test}.
+Questi sono test white-box, poiché hanno accesso a tutte le funzioni e i moduli del codice che stanno testando, consentendo di verificare il comportamento interno del codice.
+
+
+Ecco un esempio di test di unità in Rust:
+\begin{rustbox}
+    //funzione da testare
+    pub fn add(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    //modulo dei test
+    #[cfg(test)]
+    mod tests {
+        use super::*; //importa tutto dal modulo esterno
+
+        #[test] //indica che questa funzione è un test
+        fn test_add() {
+            assert_eq!(add(2, 3), 5); //verifica che add(2, 3) restituisca 5
+            assert_eq!(add(-1, 1), 0); //verifica che add(-1, 1) restituisca 0
+        }
+    }
+\end{rustbox}
+
+\subsection{Test di integrazione}
+I test di integrazione sono progettati per verificare il corretto funzionamento di più unità di codice che lavorano insieme, come moduli o componenti.
+In Rust, questi test si scrivono nella cartella \texttt{tests/} e possono accedere solo agli elementi \texttt{pub} del crate.e possono testare l'interazione tra più moduli o componenti
+Questi sono test black-box, poiché non hanno accesso al codice interno dei moduli o delle funzioni che stanno testando, ma verificano solo il comportamento atteso del codice.
+Solo le librerie possono avere test di integrazione: per questo si creano programmi formati da un eseguibile contenente un main banale e da una libreria che
+contiene la logica applicativa.
+Ecco un esempio di test di integrazione in Rust:
+
+\begin{lstlisting}[language={}]
+mio_progetto/
+├── Cargo.toml
+├── src/
+│   └── lib.rs
+└── tests/
+    └── integrazione_test.rs
+\end{lstlisting}
+
+Nel file \texttt{src/lib.rs} ci sono le funzioni da testare:
+
+\begin{rustbox}
+    pub fn somma(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    pub fn moltiplica(a: i32, b: i32) -> i32 {
+        a * b
+    }
+\end{rustbox}
+
+Nel file \texttt{tests/integrazione\_test.rs} ci sono i test di integrazione:
+\begin{rustbox}
+    use mio_progetto::{somma, moltiplica};
+
+    #[test]
+    fn test_somma() {
+        assert_eq!(somma(2, 3), 5);
+    }
+
+    #[test]
+    fn test_moltiplica() {
+        assert_eq!(moltiplica(4, 5), 20);
+    }
+\end{rustbox}
+
+Questo è un test di integrazione perché:
+\begin{itemize}
+    \item si trova nella cartella \texttt{tests/};
+    \item usa il crate tramite \texttt{use mio\_progetto::...};
+    \item testa l'interfaccia pubblica del crate;
+    \item simula l'uso del crate da parte di codice esterno.
+\end{itemize}
+
+Per eseguire i test si usa:
+\begin{lstlisting}[language=bash]
+cargo test
+\end{lstlisting}
+
+
+Quindi, un test di integrazione non controlla i dettagli interni dell'implementazione, ma verifica che il crate funzioni correttamente visto dall'esterno,come detto prima.
+
+\subsection{Test complessivi(end-to-end)}
+I test end-to-end (E2E) sono progettati per verificare il corretto funzionamento di un'intera applicazione o sistema, simulando l'esperienza dell'utente finale
+e per verificare che le specifiche dell'applicazione siano soddisfatte.
+
+
+\subsection{Sintassi dei test}
+La struttura generale di una funzione di test in Rust è la seguente:
+\begin{itemize}
+    \item \textbf{Arrange}: In questa fase, si preparano i dati e le condizioni necessarie per eseguire il test. Ciò può includere l'inizializzazione di variabili, la creazione di oggetti o la configurazione dell'ambiente di test.
+    \item \textbf{Act}: In questa fase, si esegue l'azione o la funzione che si desidera testare. Questo è il punto in cui si chiama la funzione o
+    si esegue il codice che si vuole verificare.
+    \item \textbf{Assert}: In questa fase, si verificano i risultati ottenuti confrontandoli con i risultati attesi. Si utilizzano le macro di asserzione
+    fornite da Rust, come \texttt{assert!}, \texttt{assert\_eq!} o \texttt{assert\_ne!}, per verificare che il comportamento del codice sia corretto.
+\end{itemize}
+
+Questo modello è noto come "Arrange-Act-Assert" (AAA) ed è una pratica comune nella scrittura di test per garantire che i test siano chiari, organizzati e facili da comprendere.
+
+
+Come già detto prima Rust offre diverse macro di asserzione per verificare i risultati dei test, tra cui:
+\begin{itemize}
+    \item \texttt{assert!(boolean\_condition)}: Verifica che una condizione sia vera.
+    \item \texttt{assert\_eq!(val1, val2)}: Verifica che due valori siano uguali.
+    \item \texttt{assert\_ne!(val1, val2)}: Verifica che due valori siano diversi.
+    \item \texttt{assert\_approx\_eq!(val1, val2, epsilon)}: Verifica che due valori siano approssimativamente uguali entro una certa tolleranza.
+\end{itemize}
+
+
+Per verificare che un’espressione generi la condizione di panico, è possibile annotare il test anche con l’annotazione \textbf{#[should\_panic(expected= "msg")]}, in questo
+modo si verifica che il test fallisca se l’espressione non genera un panico o se il messaggio di panico generato non contiene la stringa specificata in expected.
+
+Se una funzione di test restituisce un valore di tipo \textbf{Result<T, Error>},è possibile utilizzare la condizione di errore per indicare che il test è fallito
+
+\domanda{Come si eseguono i test?}
+
+Per eseguire i test in Rust, si utilizza il comando \textbf{cargo test} da terminale. Questo comando compila il codice e esegue tutti i test definiti nel progetto,
+sia quelli di unità che quelli di integrazione. Durante l'esecuzione dei test, Cargo fornisce un output dettagliato che indica quali test sono stati eseguiti,
+quali sono passati e quali sono falliti, insieme a eventuali messaggi di errore o panico generati durante i test.
+
+È possibile lanciare solo alcuni test, specificando il nome della funzione (o una sua sottoparte) come ulteriore parametro del comando ad esempio:
+\textbf{cargo test add\_} esegue tutti i test che contengono "add\_" nel nome, mentre \textbf{cargo test test\_add} esegue solo il test chiamato esattamente "test\_add".
+
+Se uno o più test honno l'attributo \textbf{#[ignore]}, questi test vengono ignorati durante l'esecuzione normale dei test.
+Per eseguire anche i test ignorati, è necessario utilizzare il comando \textbf{cargo test -- --ignored}.
+
+
+\subsection{Libreria rstest}
+La libreria \textbf{rstest} è una libreria di test per Rust che fornisce funzionalità avanzate per la scrittura di test, come la parametrizzazione dei test,
+la gestione dei dati di test e l'organizzazione dei test in modo più efficiente.
+Tali funzioni devono essere precedute dall'attributo \textbf{#[rstest]}
+I parametri posso essere fonniti in due modi alternativi:
+\begin{itemize}
+    \item Tramite funzioni annotate con l'attributo \textbf{#[fixture]},il cui nome deve coincidere con il nome del parametro di ingresso presente nei test
+    \item Tramite l'attributo \textbf{#[case]}, che consente di specificare direttamente i valori dei parametri all'interno dell'attributo stesso.
+\end{itemize}
+
+Esempio di test parametrizzato con \textbf{rstest}:
+\begin{rustbox}
+    use rstest::rstest;
+
+    #[rstest]
+    #[case(2, 3, 5)]
+    #[case(-1, 1, 0)]
+    fn test_add(#[case] a: i32, #[case] b: i32, #[case] expected: i32) {
+        assert_eq!(add(a, b), expected);
+    }
+\end{rustbox}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,77 @@
+\Obiettivi{
+    \begin{itemize}
+        \item Capire che tipo di linguaggio è Rust
+        \item Saper scrivere semplici programmi in Rust
+        \item Capire cosa il compilatore garantisca e perchè questo è utile
+        \item Preparare le condizioni per le successive lezioni
+    \end{itemize}
+}
+
+Rust è un linguaggio compilato che genera eseguibili specifici per la macchina target che gli indichiamo(in questo caso il nostro PC in questo caso).
+Però il compilatore è in grado anche di fare la cross-compilazione quindi , con vari tool possiamo generare codice per linux o altre macchine.
+Garantisce per design la correttezza degli accessi in memoria non è possibile scrivere dei programmi che accedano a locazioni di memoria che non esistono o non
+sono più validi perchè il compilatore tiene traccia degli indirizzi leciti e del loro tempo di vita.
+Toglie problemi legati al Dangling Pointer , Double free e altri problemi.
+Si basa sul concetto di \textbf{Possesso} (vedremo meglio in seguito) , ogni valore in Rust è posseduto da una e una sola variabile.
+
+Per dichiarare le variabili si usa la parola chiave \textbf{let} e.g \textbf{let i = 42;} , se voglio renderla modificabile allora la dichiaro
+\textbf{let mut i = 43;}.
+
+Possibili dichiarazioni ammissibili di variabili:
+\begin{rustbox}[Variabili immutabili e mutabili]
+    let v: i32 = 123;   // v è immutabile e ha tipo i32 (intero a 32 bit con segno)
+    // v = -5;          // ERRORE: Non è possibile riassegnare il valore
+
+    let mut w = v;      // w può essere riassegnata, ha lo stesso tipo di v (i32)
+    w = -5;             // OK. Ora w vale -5
+
+    let x = 1.3278;     // x è immutabile di tipo f64 (floating point a 64 bit)
+
+    let y = 1.3278f32;  // y è immutabile di tipo f32 (floating point a 32 bit)
+
+    let one\_million = 1\_000\_000; // si possono usare \_ per separare le cifre
+\end{rustbox}
+
+\paragraph*{Stringhe}
+Ci sono due modi per rappresentare le stringhe e sono :
+\begin{itemize}
+    \item \textbf{\&str} - una sequenza immutabile di caratteri
+    \item \textbf{String} - sono oggetti mutabili , allocati dinamicamente sullo heap
+\end{itemize}
+
+Le costanti di tipo stringa sono racchiusi tra doppi apici (\(""\)) , il loro tipo è \&str.
+
+\begin{itemize}
+    \item Si crea un oggetto di tipo \texttt{String} a partire da uno slice nel seguente modo:
+    \begin{itemize}
+        \item \texttt{let immutable\_slice = "Hello World!";}
+        \item \texttt{let mut mutable\_string = String::from(immutable\_slice);}
+    \end{itemize}
+
+    \item Si ricava uno slice da una \texttt{String} nel seguente modo:
+    \begin{itemize}
+        \item \texttt{let s = String::from("Rust");}
+        \item \texttt{let slice = s.as\_str();}
+    \end{itemize}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \animategraphics[
+        autoplay,      % parte da sola
+        loop,          % ripete all'infinito
+        controls,      % (opzionale) mostra i controlli play/pause
+        width=0.9\textwidth
+    ]{2}{C:/Users/simon/Desktop/Appunti_Rust/img/string_anim/Diapositiva}{40}{44}
+    \caption{String}\label{fig:figure}
+\end{figure}
+
+let hello : \&str = \("\)Hello,\("\)  è un fat pointer , ha due campi , il puntatore ai dati e la dimensione
+dei dati.Siccome è di tipo \&str , questa stringa è costante e va nella sezione static , non può essere modificata.
+\textbf{String ha 3 campi} , il puntatore ai dati sullo heap , un campo \textbf{size} che indica quanti elementi sono allocati
+e un campo \textbf{capacity} che indica quando spazio c'è sullo heap.
+
+
+\paragraph*{Vec<T>}
+Il tipo \textbf{Vec<T>} rappresenta una sequenza dinamica di elementi di tipo T , allocati sullo heap.
+Anche questo come String ha 3 campi , un puntatore ai dati sullo heap , size e capacity.

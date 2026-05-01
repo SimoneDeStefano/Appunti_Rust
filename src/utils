@@ -1,0 +1,138 @@
+Ho un riquadro giallo che mi evidenzia la tematica del concetto e con
+emph scrivo in corsivo
+
+\concetto{
+        Spiega in due righe il concetto chiave della lezione
+        (es. differenza tra \emph{possesso} e \emph{borrow} in Rust).
+    }
+
+
+  \subsection{Esempio di codice Rust}
+
+    \begin{lstlisting}[style=rust,caption={Esempio di funzione con possesso in Rust}]
+fn takes_ownership(s: String) {
+    println!("{}", s);
+} // qui s viene deallocata
+
+fn main() {
+    let s = String::from("ciao");
+    takes_ownership(s);
+    // s non è più valida qui
+}
+    \end{lstlisting}
+
+    \attenzione{
+        Ricorda: quando passi una \code{String} per valore, trasferisci il possesso.
+        Usa \code{\&String} o \code{\&str} se vuoi solo leggere il dato.
+    }
+
+    \subsection{Comandi di compilazione / esecuzione}
+
+    \cmd{cargo new progetto-esempio}
+    \cmd{cargo build}
+    \cmd{cargo run}
+
+    \begin{lstlisting}[style=shell,caption={Esempio di output del compilatore}]
+error[E0382]: borrow of moved value: `s`
+  --> src/main.rs:10:20
+   |
+6  |     let s = String::from("ciao");
+   |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait
+7  |     takes_ownership(s);
+   |                     - value moved here
+10 |     println!("{}", s);
+   |                    ^ value borrowed here after move
+    \end{lstlisting}
+
+    \errorecompilazione{
+        Tipico errore di \emph{move}. Soluzione: passare \code{\&s} invece di \code{s},
+        o usare tipi che implementano \code{Copy}.
+    }
+
+
+
+ \attenzione{
+        Ricorda: quando passi una \code{String} per valore, trasferisci il possesso.
+        Usa \code{\&String} o \code{\&str} se vuoi solo leggere il dato.
+    }
+
+
+      \errorecompilazione{
+            Tipico errore di \emph{move}. Soluzione: passare \code{\&s} invece di \code{s},
+            o usare tipi che implementano \code{Copy}.
+        }
+
+
+ -------------------------------
+ Principali insegnamenti e progetti:
+         \begin{itemize}
+             \item \textbf{Web Applications} – sviluppo di un'applicazione web con Bootstrap, HTML, CSS e JavaScript.
+             \item \textbf{Software Engineering} – realizzazione in gruppo di un gestionale per supermercati in Java.
+             \item \textbf{Realtà Virtuale} – sviluppo di un'applicazione desktop interattiva; modellazione in Blender e implementazione in Unity (C\#).
+             \item \textbf{Computer Animation} – creazione di un corto animato di circa 30 secondi interamente realizzato in Blender.
+         \end{itemize}
+
+ Cosi si fa un elenco puntato in Latex
+
+
+
+  \begin{lstlisting}[style=C,caption={Esempio di Dangling Pointer}]
+ {
+ char* ptr = nullptr;
+ { // inizio di un nuovo blocco
+ char ch='!';
+ ptr = &ch;
+ } // fine blocco: lo stack si contrae
+ // le variabili qui definite cessano di
+ // esistere
+ printf("%c", *ptr);
+ //contenuto impredicibile
+ }
+             \end{lstlisting}
+
+
+             Box “Obiettivi” (stile concetto)
+
+             Metti nel preambolo (dopo xcolor):
+
+             % Obiettivi
+             \definecolor{objectivesblue}{RGB}{195,215,255} % puoi cambiare colore
+
+             \newcommand{\Obiettivi}[1]{%
+                 \vspace{0.4em}
+                 \noindent
+                 \fcolorbox{black}{objectivesblue!35}{%
+                     \parbox{0.97\linewidth}{\textbf{Obiettivi: }#1}%
+                 }
+                 \vspace{0.4em}
+             }
+
+             Uso:
+
+             \Obiettivi{Capire la paginazione, implementare FIFO, fare test.}
+             Variante IMPORTANTISSIMA: se dentro vuoi usare itemize / enumerate
+
+             Con la tua versione “a comando” (\Obiettivi{...}) mettere un ambiente dentro a volte crea problemi/spazi strani. In quel caso, meglio un ambiente:
+
+             % Obiettivi (ambiente, perfetto per liste)
+             \newenvironment{Obiettivi}{%
+                 \vspace{0.4em}
+                 \noindent
+                 \fcolorbox{black}{objectivesblue!35}{%
+                     \begin{minipage}{0.97\linewidth}
+                     \textbf{Obiettivi: }\par\medskip
+             }{%
+                     \end{minipage}
+                 }
+                 \vspace{0.4em}
+             }
+
+             Uso con lista:
+
+             \begin{Obiettivi}
+             \begin{itemize}
+               \item Capire la TLB
+               \item Calcolare la EAT
+               \item Fare esercizi d’esame
+             \end{itemize}
+             \end{Obiettivi}

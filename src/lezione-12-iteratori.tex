@@ -1,0 +1,332 @@
+I contenitori presenti nella libreria standard mettono normalmente a disposizione tre metodi per ricavare un iteratore ai dati contenuti al loro interno
+\begin{itemize}
+    \item \texttt{iter()}, che restituisce oggetti di tipo \texttt{\&Item} e non consuma il contenuto del contenitore
+    \item \texttt{iter\_mut()}, che restituisce oggetti di tipo \texttt{\&mut Item} e permette di modificare gli elementi all'interno del contenitore
+    \item \texttt{into\_iter()}, che prende possesso del contenitore e restituisce oggetti di tipo \texttt{Item} estraendoli dal contenitore; di questo ci sono 3 implementazioni:
+    \begin{itemize}
+        \item Una per il tipo \textit{Container} vero e proprio, che richiama il metodo \texttt{into\_iter()}
+        \begin{itemize}
+            \item Se facciamo \texttt{for x in v} chiamo \texttt{into\_iter()} e consumo \texttt{v}
+        \end{itemize}
+        \item Una per il tipo \textit{\&Container}, che richiama \texttt{iter()}
+        \begin{itemize}
+            \item Se faccio \texttt{for x in \&v} chiamo \texttt{iter()}, leggo il contenuto di \texttt{v} e prendo dei riferimenti non mutabili al suo contenuto
+        \end{itemize}
+        \item Una per il tipo \textit{\&mut Container}, che richiama \texttt{iter\_mut()}
+        \begin{itemize}
+            \item Se faccio \texttt{for x in \&mut v} stesso di \texttt{iter()}, ma posso anche mutare i valori
+        \end{itemize}
+    \end{itemize}
+    \item
+\end{itemize}
+
+\begin{rustbox}
+    fn main() {
+        let mut v = vec![1,2,3,4,5,6];
+        //questo consuma v
+        for x in v {
+            println!("{x}");
+        }
+        //quindi se qua provo a stampare v mi da errore perchè v è consumato e quindi non ce piu
+        println!("{:?}",v);
+        //-----------------------------------------------------------------------
+        for x in &v {
+            println!("{x}");
+        }
+        //cosi me lo fa stampare perchè non consuma
+        println!("{:?}",v);
+        //--------------------------------------------------------------------------
+        //cosi posso anche modificare x
+        for mut x in &mut v {
+            *x *= 2;
+        }
+        //cosi me lo fa stampare perche non consuma
+        println!("{:?}",v);
+    }
+\end{rustbox}
+
+\subsection{Tratto Iterator}
+Il tratto \texttt{Iterator} è un tratto che definisce un’interfaccia comune per tutti i tipi che possono essere iterati. Il tratto \texttt{Iterator} è definito
+nella libreria standard di Rust e fornisce una serie di metodi che possono essere utilizzati per lavorare con gli iteratori, come ad esempio \texttt{next()},
+che restituisce l’elemento successivo dell’iteratore.
+Sa come produrre il prossimo elemento ,descrive qualcosa che \textbf{è già un iteratore attivo}. e richiede l'implementazione del metodo \texttt{next()} che restituisce un'opzione che contiene l'elemento successivo dell'iteratore o None se l'iteratore è esaurito.
+\begin{rustbox}
+    pub trait Iterator {
+        //tipo associato che rappresenta il tipo degli elementi dell'iteratore
+        type Item;
+        //metodo che restituisce l elemento successivo dell iteratore
+        fn next(&mut self) -> Option<Self::Item>;
+
+        //altri metodi come map filter etc che possono essere implementati per lavorare con gli iteratori ma non sono obbligatori da implementare
+    }
+\end{rustbox}
+
+\subsection{IntoIterator}
+Il tratto \texttt{IntoIterator} è un tratto che definisce un’interfaccia comune per tutti i tipi che possono essere convertiti in un iteratore.
+
+Descrive qualcosa che \textbf{può essere convertito} in un iteratore, ma non lo è ancora:
+\begin{rustbox}
+    trait IntoIterator {
+
+        type Item;
+
+        type IntoIter: Iterator<Item = Self::Item>;
+
+        fn into_iter(self) -> Self::IntoIter;
+
+    }
+\end{rustbox}
+
+Viene implementato dalle \textbf{collezioni}: \texttt{Vec<T>}, \texttt{HashMap<K,V>}, array, ecc.
+
+\begin{rustbox}
+    let v = vec![1, 2, 3];
+
+    // v è un Vec NON un iteratore: v.next() non esiste
+    let iter = v.into_iter(); // ora iter è un Iterator
+
+    iter.next();
+
+\end{rustbox}
+
+Il ciclo \texttt{for} in Rust utilizza il tratto \texttt{IntoIterator} per iterare su collezioni e altri tipi che possono essere convertiti in iteratori.
+Quando si scrive un ciclo \texttt{for}, Rust chiama automaticamente il metodo \texttt{into\_iter()} sul valore che si sta iterando,
+convertendolo in un iteratore se necessario.
+Quando scriviamo
+\begin{rustbox}
+    for x in v {
+        println!("{}", x);
+    }
+\end{rustbox}
+
+Rust lo interpreta come:
+\begin{rustbox}
+    //v è un Vec NON un iteratore: v.next() non esiste
+    let iter = v.into_iter();
+    loop {
+        match iter.next() {
+            Some(x) => println!("{}", x),
+            None => break,
+        }
+    }
+\end{rustbox}
+
+
+
+Ogni tipo che implementa \texttt{Iterator} implementa automaticamente anche \texttt{IntoIterator} (restituendo se stesso).
+È quindi possibile passare un iteratore già attivo a un ciclo \texttt{for} senza problemi:
+
+\begin{rustbox}
+    let iter = vec![1, 2, 3].iter();
+    //funziona: iter implementa IntoIterator tornando se stesso
+    for x in iter {
+        println!("{}", x);
+    }
+
+\end{rustbox}
+
+
+
+\begin{center}
+
+    \begin{tabular}{|l|l|l|}
+
+        \hline
+
+        & \textbf{\texttt{Iterator}}                           & \textbf{\texttt{IntoIterator}}                \\
+
+        \hline
+
+        \textbf{Ruolo}             & È un iteratore attivo                                & Può diventare un iteratore                    \\
+
+        \hline
+
+        \textbf{Metodo chiave}     & \texttt{next()}                                      & \texttt{into\_iter()}                         \\
+
+        \hline
+
+        \textbf{Chi lo implementa} & \texttt{Iter}, \texttt{Map}, \texttt{Filter}, \ldots & \texttt{Vec}, \texttt{HashMap}, array, \ldots \\
+
+        \hline
+
+        \textbf{Usato da}          & \texttt{map()}, \texttt{filter()}, \ldots            & Il ciclo \texttt{for}                         \\
+
+        \hline
+
+    \end{tabular}
+
+\end{center}
+
+\subsection{Adattatori di iteratore}
+Gli adattatori di iteratore sono metodi che possono essere chiamati su un iteratore per creare un nuovo iteratore che trasforma o filtra gli elementi del primo iteratore.
+Si dividono in due categorie principali: quelli che trasformano gli elementi dell'iteratore e quelli che filtrano gli elementi dell'iteratore.
+Questi sono quelli che trasformano gli elementi dell'iteratore:
+\begin{itemize}
+    \item \textbf{map()}, che trasforma ogni elemento dell'iteratore applicando una funzione a ciascuno di essi
+    \item \textbf{enumerate()}, che trasforma un iteratore in un iteratore di coppie (indice, elemento)
+    \item \textbf{copied()}, che trasforma un iteratore di riferimenti in un iteratore di valori copiati
+    \item \textbf{clone()}, che trasforma un iteratore di riferimenti in un iteratore di valori clonati
+    \item \textbf{inspect()}, ogni volta che riceve un elemento, preleva un elemento dall'iteratore
+    a monte e lo passa sia alla funzione di ispezione che lo elabora in qualche modo, sia a valle, restituendo l'elemento originale all'iteratore(consumatore) a valle.
+\end{itemize}
+
+Questi sono quelli che filtrano gli elementi dell'iteratore:
+\begin{itemize}
+    \item \textbf{filter()}, che filtra gli elementi dell'iteratore mantenendo solo quelli che soddisfano una certa condizione
+    \item \textbf{take()}, che filtra gli elementi dell'iteratore mantenendo solo i primi n elementi , meno se l'iteratore è più corto di n
+    \item \textbf{take\_while()}, che filtra gli elementi dell'iteratore mantenendo solo quelli che soddisfano una certa condizione finché questa è vera,appena ritrona false smette di restituire elementi.
+    \item \textbf{skip()}, che filtra gli elementi dell'iteratore saltando i primi n elementi , contrario di take.
+    \item \textbf{skip\_while()}, che filtra gli elementi dell'iteratore saltando quelli che soddisfano una certa condizione finché questa è vera ,appena ritrona false smette di saltare elementi e restituisce tutti quelli a valle.
+\end{itemize}
+
+Combinare :
+\begin{itemize}
+    \item \textbf{zip()}, che combina due iteratori per ritornare un iteratore nuovo che ha come elementi le coppie composte
+    dai valori dei primi due iteratori, se uno dei due è più corto dell'altro, il nuovo iteratore termina quando termina il più corto.
+    \item \textbf{chain()}, che combina due iteratori per ritornare un iteratore nuovo che ha come elementi tutti gli elementi del primo iteratore seguiti da tutti gli elementi del secondo iteratore.
+    \item \textbf{cycle()}, che prende un iteratore e restituisce un iteratore nuovo che ripete all'infinito gli elementi del primo iteratore.
+    \item \textbf{rev()}, che prende un iteratore e restituisce un iteratore nuovo che restituisce gli elementi del primo iteratore in ordine inverso, funziona solo su iteratori che implementano il tratto \texttt{DoubleEndedIterator}.
+\end{itemize}
+
+Altri adattatori di iteratore:
+\begin{itemize}
+    \item \textbf{flaten()}, che prende un iteratore di iteratori e restituisce un iteratore nuovo che restituisce tutti gli elementi di tutti gli iteratori interni, in ordine.
+    \item \textbf{flatten\_map()}, che prende un iteratore e una funzione che trasforma ogni elemento dell'iteratore in un iteratore, e restituisce un iteratore nuovo che restituisce tutti gli elementi di tutti gli iteratori restituiti dalla funzione, in ordine.
+    \item \textbf{fuse()}, che prende un iteratore e restituisce un iteratore nuovo che restituisce gli stessi elementi del primo iteratore, ma una volta che il primo iteratore restituisce None, il nuovo iteratore restituisce sempre None.
+    \item \textbf{filter\_map()}, che prende un iteratore e una funzione che trasforma ogni elemento dell'iteratore in un'opzione, e restituisce un iteratore nuovo che restituisce solo gli elementi per cui la funzione restituisce Some, trasformati dalla funzione.
+\end{itemize}
+
+Davanti a un iteratore possiamo chiamare più adattatori di iteratore in catena, creando così un iteratore nuovo che combina tutte le trasformazioni e i filtri applicati. Ad esempio:
+\begin{rustbox}
+    let v = vec![1, 2, 3, 4, 5, 6];
+    let iter = v.into_iter()
+    .map(|x| x * 2) // trasforma ogni elemento moltiplicandolo per 2
+    .filter(|x| x % 3 == 0) // filtra gli elementi mantenendo solo quelli divisibili per 3
+    .enumerate(); // trasforma l'iteratore in un iteratore di coppie (indice, elemento)
+    for (i, x) in iter {
+        println!("{}: {}", i, x); // stampa l'indice e l'elemento
+    }
+\end{rustbox}
+
+\subsection{Consumatori di iteratore}
+
+I consumatori di iteratore sono metodi che possono essere chiamati su un iteratore per consumare l'iteratore e restituire un valore finale, come ad esempio una collezione, un numero, un booleano, ecc.
+
+\texttt{fold} è un consumatore che \textbf{riduce un intero iteratore a un singolo valore}, applicando una funzione accumulatrice elemento per elemento.
+
+\begin{rustbox}[Firma di fold]
+
+    fn fold<B, F>(self, init: B, f: F) -> B
+
+    where
+
+    F: FnMut(B, Self::Item) -> B
+
+\end{rustbox}
+
+Prende due parametri:
+
+\begin{itemize}
+
+    \item \texttt{init} — il \textbf{valore iniziale} dell'accumulatore.
+
+    \item \texttt{f} — una \textbf{closure} che riceve \texttt{(accumulatore, elemento\_corrente)} e restituisce il nuovo accumulatore.
+
+\end{itemize}
+
+\begin{rustbox}[Somma con fold]
+
+    let v = vec![1, 2, 3, 4, 5];
+
+    let somma = v.iter().fold(0, |acc, x| acc + x);
+
+    println!("{}", somma); // 15
+
+\end{rustbox}
+
+Evoluzione passo per passo:
+
+\begin{center}
+
+    \begin{tabular}{|c|c|c|c|}
+
+        \hline
+
+        \textbf{Passo} & \textbf{\texttt{acc}} & \textbf{\texttt{x}} & \textbf{Risultato} \\
+
+        \hline
+
+        1              & 0                     & 1                   & 1                  \\
+
+        \hline
+
+        2              & 1                     & 2                   & 3                  \\
+
+        \hline
+
+        3              & 3                     & 3                   & 6                  \\
+
+        \hline
+
+        4              & 6                     & 4                   & 10                 \\
+
+        \hline
+
+        5              & 10                    & 5                   & \textbf{15}        \\
+
+        \hline
+
+    \end{tabular}
+
+\end{center}
+
+
+\begin{rustbox}[Costruzione stringa con fold]
+
+    let parole = vec!["ciao", "mondo", "rust"];
+
+    let frase = parole.iter().fold(String::new(), |mut acc, x| {
+
+        if !acc.is_empty() { acc.push(' '); }
+
+        acc.push_str(x);
+
+        acc
+
+    });
+
+    println!("{}", frase); // "ciao mondo rust"
+
+\end{rustbox}
+
+
+\begin{rustbox}[Massimo con fold]
+
+    let v = vec![3, 7, 2, 9, 1];
+
+    let max = v.iter().fold(i32::MIN, |acc, &x| if x > acc { x } else { acc });
+
+    println!("{}", max); // 9
+
+\end{rustbox}
+
+
+
+\subsubsection{Punto chiave}
+
+\texttt{fold} è un \textbf{consumatore}: chiama \texttt{into\_iter()} internamente e \textbf{consuma} l'iteratore.
+Dopo averlo chiamato non è più possibile riutilizzare l'iteratore. È lo strumento più generale tra i consumatori: se non esiste un metodo specifico
+per l'operazione desiderata, \texttt{fold} può sempre sostituirlo.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/consumatori}        % Ridimensiona
+    \caption{Altri consumatori}\label{fig:collezioni_dati}
+\end{figure}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/consumatori2}        % Ridimensiona
+    \caption{Altri consumatori}\label{fig:collezioni_dati}
+\end{figure}
+

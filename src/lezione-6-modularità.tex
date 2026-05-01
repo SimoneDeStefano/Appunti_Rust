@@ -1,0 +1,561 @@
+La modularità serve a organizzare il codice sorgente in modo più chiaro, manutenibile e riutilizzabile.
+
+\domanda{Perché rendere modulare un progetto?}
+
+Un progetto modulare è più semplice da comprendere, modificare ed estendere nel tempo. Suddividere il codice in moduli riduce il rischio di introdurre effetti collaterali indesiderati quando si interviene su una parte del programma.
+
+La modularità favorisce anche l'\textbf{incapsulamento}: è possibile controllare quali elementi rendere accessibili all'esterno tramite \texttt{pub} e quali invece mantenere privati, nascondendo i dettagli implementativi.
+
+In Rust, il sistema di moduli e visibilità aumenta anche la \textbf{safety} a compile-time, perché molti errori concettuali legati all'accesso ai dati vengono rilevati dal compilatore.
+
+Infine, una buona struttura modulare facilita la costruzione di \textbf{librerie riutilizzabili}, evitando duplicazione del codice e promuovendo il riuso di componenti comuni.
+
+\subsection{Package, crate e moduli}
+In Rust, \textbf{package}, \textbf{crate} e \textbf{modulo} indicano tre livelli diversi di organizzazione del codice.
+È utile pensarli come una gerarchia:
+\begin{center}
+    \textbf{Package} $\longrightarrow$ \textbf{Crate} $\longrightarrow$ \textbf{Modulo}
+\end{center}
+dove:
+\begin{itemize}
+    \item \textbf{Package}: è il progetto gestito da Cargo. È descritto dal file \texttt{Cargo.toml} e può contenere uno o più crate.
+    \item \textbf{Crate}: è l'unità di compilazione. Può essere un crate binario oppure un crate libreria.
+    \item \textbf{Modulo}: è uno spazio dei nomi interno a un crate, usato per organizzare il codice e controllarne la visibilità.
+\end{itemize}
+
+\subsubsection{Package}
+Un \textbf{package} è il progetto Rust descritto da un file \texttt{Cargo.toml}.\
+In pratica, quando si crea un progetto con Cargo, si sta creando un package.
+\medskip
+Un package contiene:
+\begin{itemize}
+    \item i metadati del progetto, come nome e versione;
+    \item le dipendenze;
+    \item uno o più crate.
+\end{itemize}
+Esempio di struttura minima di un package:
+\begin{rustbox}
+    mio_progetto/
+    |-- Cargo.toml
+    `-- src/
+    `-- main.rs
+\end{rustbox}
+In questo caso, \texttt{mio\_progetto} è il \textbf{package}.
+
+\subsubsection{Crate}
+
+Un \textbf{crate} è l'unità base che il compilatore Rust compila.
+Può essere di due tipi:
+\begin{itemize}
+    \item \textbf{binary crate}: produce un eseguibile;
+    \item \textbf{library crate}: produce una libreria.
+\end{itemize}
+In un package possiamo avere:
+\begin{itemize}
+    \item al massimo \textbf{un library crate};
+    \item uno o più \textbf{binary crate}.
+\end{itemize}
+Convenzionalmente:
+\begin{itemize}
+    \item \texttt{src/main.rs} definisce un \textbf{binary crate};
+    \item \texttt{src/lib.rs} definisce un \textbf{library crate};
+    \item ogni file in \texttt{src/bin/} definisce un ulteriore \textbf{binary crate}.
+\end{itemize}
+Esempio:
+\begin{rustbox}
+    mio_progetto/
+    |-- Cargo.toml
+    `-- src/
+    |-- lib.rs
+    |-- main.rs
+    `-- bin/
+    `-- tool.rs
+\end{rustbox}
+
+In questa struttura abbiamo:
+\begin{itemize}
+    \item un \textbf{package};
+    \item un \textbf{library crate} in \texttt{lib.rs};
+    \item due \textbf{binary crate}: uno in \texttt{main.rs} e uno in \texttt{bin/tool.rs}.
+\end{itemize}
+
+\subsubsection{Modulo}
+
+Un \textbf{modulo} serve per organizzare il codice \emph{dentro} un crate.
+Permette di:
+\begin{itemize}
+    \item dividere il codice in parti logiche;
+    \item evitare file troppo grandi;
+    \item controllare la visibilità di funzioni, tipi e costanti tramite \texttt{pub}.
+\end{itemize}
+
+Un modulo si dichiara con la parola chiave \texttt{mod}.
+\begin{rustbox}
+    mod matematica {
+        pub fn somma(a: i32, b: i32) -> i32 {
+            a + b
+        }
+    }
+
+    fn main() {
+        let x = matematica::somma(2, 3);
+        println!("{}", x);
+    }
+\end{rustbox}
+In questo esempio:
+\begin{itemize}
+    \item tutto appartiene allo stesso crate;
+    \item \texttt{matematica} è un \textbf{modulo};
+    \item la funzione \texttt{somma} è accessibile dall'esterno del modulo perché è dichiarata \texttt{pub}.
+\end{itemize}
+
+\subsubsection{Differenza essenziale}
+La differenza principale può essere riassunta così:
+\begin{itemize}
+    \item \textbf{Package} = progetto Cargo;
+    \item \textbf{Crate} = unità di compilazione;
+    \item \textbf{Modulo} = contenitore logico interno a un crate.
+\end{itemize}
+
+Quindi:
+\begin{center}
+    un \textbf{package} può contenere più \textbf{crate},
+    \quad e ogni \textbf{crate} può contenere più \textbf{moduli}.
+\end{center}
+
+\subsubsection{Schema riassuntivo}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        every node/.style={font=\small},
+        package/.style={
+            draw,
+            rounded corners=6pt,
+            thick,
+            align=center,
+            minimum width=4.4cm,
+            minimum height=1.2cm,
+            fill=blue!10
+        },
+        crate/.style={
+            draw,
+            rounded corners=6pt,
+            thick,
+            align=center,
+            minimum width=4cm,
+            minimum height=1.2cm,
+            fill=green!10
+        },
+        module/.style={
+            draw,
+            rounded corners=6pt,
+            thick,
+            align=center,
+            minimum width=3.8cm,
+            minimum height=1.1cm,
+            fill=orange!10
+        }
+    ]
+
+        % Riga 1
+        \node[package] (pkg) at (0,0) {Package\\\texttt{Cargo.toml}};
+
+        % Riga 2
+        \node[crate] (crate1) at (-4,-2.5) {Crate libreria\\\texttt{src/lib.rs}};
+        \node[crate] (crate2) at (4,-2.5) {Crate binario\\\texttt{src/main.rs}};
+
+        % Riga 3
+        \node[module] (mod1) at (-4,-5) {Modulo\\\texttt{utils}};
+        \node[module] (mod2) at (4,-5) {Modulo\\\texttt{rete}};
+
+        % Collegamenti
+        \draw[->, thick] (pkg) -- (crate1);
+        \draw[->, thick] (pkg) -- (crate2);
+        \draw[->, thick] (crate1) -- (mod1);
+        \draw[->, thick] (crate2) -- (mod2);
+
+    \end{tikzpicture}
+    \caption{Gerarchia tra package, crate e moduli.}
+\end{figure}
+
+\subsubsection{Esempio completo}
+Si consideri la seguente struttura:
+
+\begin{rustbox}
+    mio_progetto/
+    |-- Cargo.toml
+    `-- src/
+    |-- lib.rs
+    |-- main.rs
+    `-- utils.rs
+\end{rustbox}
+
+File \texttt{lib.rs}:
+\begin{rustbox}
+    pub mod utils;
+\end{rustbox}
+
+File \texttt{utils.rs}:
+\begin{rustbox}
+    pub fn saluta() {
+        println!("Ciao!");
+    }
+\end{rustbox}
+File \texttt{main.rs}:
+\begin{rustbox}
+    fn main() {
+        mio_progetto::utils::saluta();
+    }
+\end{rustbox}
+
+In questo esempio:
+\begin{itemize}
+    \item \texttt{mio\_progetto} è il \textbf{package};
+    \item \texttt{lib.rs} è un \textbf{library crate};
+    \item \texttt{main.rs} è un \textbf{binary crate};
+    \item \texttt{utils} è un \textbf{modulo} del crate libreria.
+\end{itemize}
+
+\subsubsection{Osservazione importante}
+Un errore comune è confondere \textbf{crate} e \textbf{modulo}.
+Non sono sinonimi:
+\begin{itemize}
+    \item il \textbf{crate} è ciò che viene compilato come unità autonoma;
+    \item il \textbf{modulo} è solo una suddivisione interna del crate.
+\end{itemize}
+
+Per esempio, si può avere un solo crate con molti moduli:
+\begin{rustbox}
+    mod rete;
+    mod database;
+    mod ui;
+\end{rustbox}
+In questo caso non sono stati creati tre crate diversi, ma tre moduli distinti all'interno dello stesso crate.
+
+\subsubsection{In pratica}
+\begin{itemize}
+    \item Si usa un \textbf{package} quando si crea un progetto con Cargo.
+    \item Si usano i \textbf{moduli} quando si vuole dividere meglio il codice.
+    \item Si usano più \textbf{crate} quando si vogliono separare componenti compilabili diverse, ad esempio una libreria e uno o più eseguibili.
+\end{itemize}
+
+\paragraph{Sintesi finale.}
+\begin{center}
+    \textbf{Package = progetto} \qquad
+    \textbf{Crate = unità di compilazione} \qquad
+    \textbf{Modulo = organizzazione interna del codice}
+\end{center}
+
+\subsection{Organizzazione del codice}
+Spesso un package Rust contiene:
+\begin{itemize}
+    \item un \textbf{crate binario}, con radice \texttt{main.rs};
+    \item un \textbf{crate libreria}, con radice \texttt{lib.rs}.
+\end{itemize}
+
+Questa scelta consente di separare:
+\begin{itemize}
+    \item l'\textbf{interfaccia eseguibile} del programma;
+    \item la \textbf{logica riutilizzabile}, contenuta nella libreria.
+\end{itemize}
+
+Il crate libreria contiene tipicamente funzioni, strutture dati e moduli riutilizzabili, mentre il crate binario si occupa soprattutto di:
+\begin{itemize}
+    \item parsing dei parametri;
+    \item configurazione;
+    \item avvio del programma.
+\end{itemize}
+
+\subsection{Più eseguibili nello stesso package}
+
+Un package può contenere più crate binari, ad esempio nella cartella \texttt{src/bin/}. Tutti questi binari possono condividere la stessa libreria interna.
+
+Questo approccio è utile quando si vogliono sviluppare più applicativi correlati, ad esempio:
+\begin{itemize}
+    \item un server;
+    \item un client;
+    \item un tool di amministrazione;
+    \item un programma di migrazione dati.
+\end{itemize}
+
+Tutti i programmi condividono:
+\begin{itemize}
+    \item le stesse dipendenze;
+    \item la stessa versione;
+    \item la stessa base di codice comune.
+\end{itemize}
+
+\paragraph{Esempio di struttura}
+\begin{rustbox}
+    my_package/
+    ├── Cargo.toml
+    └── src
+    ├── lib.rs
+    ├── main.rs
+    └── bin
+    ├── tool_a.rs
+    └── tool_b.rs
+\end{rustbox}
+
+\subsection{Moduli e visibilità}
+
+Il codice di un crate forma un albero di moduli. Un modulo si introduce con la parola chiave \texttt{mod}.
+
+Tutto il codice non racchiuso in un blocco \texttt{mod nome \{...\}} appartiene al \textbf{modulo radice} del crate.
+
+Di default, gli elementi definiti in un modulo sono \textbf{privati}. Questo significa che sono accessibili solo:
+\begin{itemize}
+    \item all'interno del modulo stesso;
+    \item ai suoi eventuali sotto-moduli.
+\end{itemize}
+
+Se un elemento è preceduto da \texttt{pub}, allora diventa pubblico e può essere usato anche da altri moduli, purché il cammino per raggiungerlo sia accessibile.
+
+\paragraph{Esempio}
+\begin{rustbox}
+    mod my_mod {
+        fn private_fn() {}
+
+        pub fn public_fn() {}
+
+        mod private_nested_mod {
+            fn test() {}
+        }
+
+        pub mod public_nested_mod {
+            pub fn api() {}
+        }
+    }
+
+    fn main() {
+        my_mod::public_fn();
+        my_mod::public_nested_mod::api();
+    }
+\end{rustbox}
+
+In questo esempio:
+\begin{itemize}
+    \item \texttt{private\_fn()} è visibile solo dentro \texttt{my\_mod};
+    \item \texttt{public\_fn()} è accessibile dall'esterno del modulo;
+    \item \texttt{private\_nested\_mod} non è visibile fuori da \texttt{my\_mod};
+    \item \texttt{public\_nested\_mod::api()} è accessibile se il percorso fino ad esso è pubblico.
+\end{itemize}
+
+\subsection{Cammini: assoluti e relativi}
+
+Per usare un simbolo definito in un altro modulo bisogna specificarne il \textbf{path}.
+
+\paragraph{Cammino assoluto}
+Parte dal crate:
+\begin{rustbox}
+    crate::my_mod::public_nested_mod::api()
+\end{rustbox}
+
+Oppure, nel caso della libreria standard:
+\begin{rustbox}
+    std::mem::size_of_val(&x)
+\end{rustbox}
+
+\paragraph{Cammino relativo}
+Parte dal contesto corrente usando:
+\begin{itemize}
+    \item \texttt{self} per il modulo corrente;
+    \item \texttt{super} per il modulo padre;
+    \item oppure direttamente il nome di un sotto-modulo.
+\end{itemize}
+
+\subsection{Use e re-export}
+
+Per evitare di ripetere ogni volta il path completo, si può usare \texttt{use}.
+
+\begin{rustbox}
+    use crate::my_mod::public_nested_mod::api;
+\end{rustbox}
+
+Oppure, per importare tutti i simboli pubblici:
+\begin{rustbox}
+    use crate::my_mod::public_nested_mod::*;
+\end{rustbox}
+
+Un modulo può anche \textbf{riesportare} simboli di un suo sotto-modulo con \texttt{pub use}:
+
+\begin{rustbox}
+    pub use submodule::*;
+\end{rustbox}
+
+Questo è utile per semplificare l'API pubblica di una libreria, nascondendo la struttura interna.
+
+\subsection{Moduli e file sorgente}
+
+Un sotto-modulo può essere definito in più modi.
+
+\paragraph{1. Nello stesso file del modulo genitore}
+\begin{rustbox}
+    mod utils {
+        pub fn help() {}
+    }
+\end{rustbox}
+
+\paragraph{2. In un file separato}
+Nel modulo genitore:
+\begin{rustbox}
+    mod utils;
+\end{rustbox}
+
+e poi in un file \texttt{utils.rs} si inserisce il contenuto del modulo.
+
+\paragraph{3. In una sotto-cartella}
+Se un modulo ha a sua volta dei sotto-moduli, questi possono essere organizzati in una cartella dedicata.
+
+\paragraph{Esempio di struttura}
+\begin{rustbox}
+    MyPackage
+    ├── Cargo.toml
+    └── src
+    ├── main.rs
+    ├── utils.rs
+    └── utils
+    ├── other_mod.rs
+    └── inner_mod.rs
+\end{rustbox}
+
+\subsection{Librerie}
+
+Una libreria è un crate che non produce direttamente un eseguibile, ma mette a disposizione funzionalità riutilizzabili sotto forma di:
+\begin{itemize}
+    \item funzioni;
+    \item strutture dati;
+    \item tratti;
+    \item moduli.
+\end{itemize}
+
+Le librerie permettono di:
+\begin{itemize}
+    \item riutilizzare codice in più programmi;
+    \item separare la logica dall'interfaccia eseguibile;
+    \item organizzare meglio progetti complessi;
+    \item condividere funzionalità tra progetti diversi.
+\end{itemize}
+
+Una libreria espone una propria \textbf{API}. Gli elementi dichiarati \texttt{pub} fanno parte dell'API pubblica, mentre quelli privati restano dettagli implementativi.
+
+\subsection{Librerie interne ed esterne}
+
+Un package può contenere:
+\begin{itemize}
+    \item una sola libreria interna, in \texttt{src/lib.rs};
+    \item molte librerie esterne, dichiarate nel file \texttt{Cargo.toml}.
+\end{itemize}
+
+Le dipendenze esterne si specificano nella sezione:
+\begin{rustbox}
+[dependencies]
+\end{rustbox}
+
+Quando si costruisce il progetto, Cargo scarica automaticamente le librerie esterne, le compila e poi compila il crate dell'applicazione.
+
+Una dipendenza esterna viene ricompilata solo quando necessario, ad esempio se:
+\begin{itemize}
+    \item cambia la versione;
+    \item cambiano le opzioni di compilazione;
+    \item cambia il target;
+    \item cambia il profilo di build (\texttt{debug} o \texttt{release}).
+\end{itemize}
+
+\subsection{Collegamento delle librerie}
+
+Nel file \texttt{Cargo.toml}, la sezione \texttt{[lib]} può specificare il tipo di libreria da generare tramite \texttt{crate-type}.
+
+\begin{itemize}
+    \item \texttt{rlib}: libreria Rust statica, usata da altri programmi Rust.
+    \item \texttt{dylib}: libreria dinamica Rust, caricata a runtime.
+    \item \texttt{cdylib}: libreria dinamica compatibile con C, utilizzabile anche da altri linguaggi.
+    \item \texttt{staticlib}: libreria statica compatibile con C.
+\end{itemize}
+
+Questi tipi sono importanti quando si vuole interoperare con altri linguaggi come C, C++ o Python.
+
+\subsection{Interoperabilità}
+
+Rust consente di creare librerie utilizzabili anche da programmi scritti in altri linguaggi.
+
+Il meccanismo tipico è il seguente:
+\begin{itemize}
+    \item il codice Rust viene compilato come libreria statica o condivisa;
+    \item le funzioni esportate usano una convenzione di chiamata compatibile con C;
+    \item altri linguaggi possono caricare la libreria e invocare tali funzioni.
+\end{itemize}
+
+\paragraph{Esempio Rust}
+\begin{rustbox}
+    #[unsafe(no_mangle)]
+    pub extern "C" fn add(a: i32, b: i32) -> i32 {
+        a + b
+    }
+\end{rustbox}
+
+\paragraph{Esempio Cargo.toml}
+\begin{rustbox}
+[package]
+    name = "rm"
+    version = "0.1.0"
+    edition = "2024"
+
+    [lib]
+    crate-type = ["cdylib"]
+\end{rustbox}
+
+\subsection{Preludio}
+
+Alcuni simboli molto usati, come \texttt{Vec} e \texttt{String}, non devono essere importati esplicitamente. Questo accade perché fanno parte del \textbf{preludio} della libreria standard.
+
+Il modulo \texttt{std::prelude} viene importato automaticamente dal compilatore, così da evitare codice troppo verboso.
+
+Ogni edizione di Rust ha il proprio preludio, e Cargo seleziona quello corretto in base al valore di \texttt{edition} nel file \texttt{Cargo.toml}.
+
+\subsection{Clap}
+
+\texttt{clap} è una libreria per la gestione dichiarativa dei parametri da linea di comando.
+
+Si aggiunge in \texttt{Cargo.toml} con una dipendenza del tipo:
+
+\begin{rustbox}
+[dependencies]
+    clap = { version = "4.5", features = ["derive"] }
+\end{rustbox}
+
+Questa libreria consente di:
+\begin{itemize}
+    \item descrivere una struttura dati che rappresenta gli argomenti;
+    \item derivare automaticamente il parser dei parametri;
+    \item definire tipi, valori di default e vincoli.
+\end{itemize}
+
+\paragraph{Esempio}
+\begin{rustbox}
+    use clap::Parser;
+
+    #[derive(Parser, Debug)]
+    #[command(version, long_about = None)]
+    struct Args {
+        #[arg(short, long)]
+        name: String,
+
+        #[arg(short, long, default_value_t = 1)]
+        count: u8,
+    }
+
+    fn main() {
+        let args = Args::parse();
+
+        for _ in 0..args.count {
+            println!("Hello {}!", args.name);
+        }
+    }
+\end{rustbox}
+
+
+
+
+Vedere lezione 10

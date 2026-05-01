@@ -1,0 +1,212 @@
+\subsection{Gestione degli errori}
+
+Gli errorri li possiamo catalogare in due gruppi:
+\begin{itemize}
+    \item \textbf{Errori recuperabili} - quelli che non hanno compromesso lo stato del programma, per cui è possibile attivare una strategia di ripristino.
+    \item \textbf{Errori non recuperabili} - quelli che causano un’alterazione impredicibile dello stato o che indicano l’impossibilità di procedere ulteriormente
+    nella computazione.Occorre terminare il processo.
+\end{itemize}
+
+A differenza di linguaggi come il C++, Java ... che hanno il concetto di eccezione e sintatticamente usano i costrutti try/catch/throw(il C non fornisce alcun supporto sintattico
+per la gestione degli errori), Rust \textbf{non utilizza il concetto di eccezione}, ma offre i tipi algebrici \textbf{Result<T,E>} e \textbf{Option<T>}
+per esprimere gli esiti delle computazioni.
+Inoltre offre la macro \textbf{panic!(\ldots)} per forzare l'interruzione del thread corrente producendo una descrizione testuale di quanto successo.
+L’effetto dell’invocazione di questa macro è la contrazione dello stack (come nel caso delle eccezioni C++), la distruzione (via .drop())
+delle variabili che implementano il tratto Drop fino alla terminazione del thread corrente
+Se il thread in cui è stato invocato panic!(...) è il thread principale dell’applicazione, il processo termina con un codice di
+errore non nullo, altrimenti continua.
+
+\subsection{Result<T,E> e Option<T>}
+
+Ci sono due Enum fondamentali che dobbiamo conoscere e sono :
+\begin{itemize}
+    \item \textbf{Option<T>} - contiene due possibili valori e sono None(indica che il valore è assente e Some(T) che indica la presenza del valore e lo contiene
+    \item \textbf{Result<T,E>} - ha due alternative contiene Ok() e dentro c’è il valore o Err() che anche qui c’è un valore che però descrive l’errore.
+    Si usa tutte le volte che facciamo qualcosa che può rompersi come la lettura da un file.
+    \begin{figure}[H]
+        \centering % Centra l'immagine
+        \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/result}    % Ridimensiona
+        \caption{Result}
+        \label{fig:schema-processo}
+    \end{figure}
+
+    \textbf{Result<T,E>} mette a disposizione svariati metodi che consentono di accedere ai dati contenuti al suo interno.
+    \begin{itemize}
+        \item I metodi \textbf{is\_ok(\&self)} e \textbf{is\_err(\&self)} permettono, rispettivamente, di determinare se l'esito di un'operazione ha avuto successo o meno.
+        \item I metodi \textbf{ok(self)} e \textbf{err(self)} consumano il risultato trasformandolo in un oggetto di tipo \textbf{Option<T>} piuttosto che \textbf{Option<E>}.
+        \item Il metodo \textbf{map(self, op: F) -> Result<U,E>} applica la funzione al valore contenuto nel risultato, se questo è ok, altrimenti lascia l'errore invariato.
+        \item Il metodo \textbf{contains(\&self, x: \&U)} restituisce vero se il risultato è valido e contiene un valore che equivale all'argomento.
+        \item Il metodo \textbf{unwrap(self) -> T} restituisce il valore contenuto, se è valido, ma invoca la macro \textbf{panic!(\ldots)} se il risultato contiene un errore.
+        \item Il metodo \textbf{expect(\ldots)} - permette di indicare una stringa che sarà usata al posto del messaggio standard generato da unwrap(),
+        nel caso si sia verificato un errore
+    \end{itemize}
+\end{itemize}
+
+\subsection{Propagare gli errori}
+
+Rust propone una soluzione più comoda , ovvero se abbiamo una funzione che ritorna un Result o Option , e vogliamo evitare di usare i \textbf{match} possiamo usare
+l'operatore \textbf{?} , questo significa che se il valore di ritorno è \textbf{ok} prende il valore è lo restituisce , se invece è un \textbf{error} ritorna l’errore.
+Questa cosa per far si che funziona questa cosa , la funzione in cui noi la applichiamo deve ritornare a sua volta un Result seno non capisce cosa tornare , e in più il
+Result che ritorna deve avere come Error lo stesso Error che si è verificato. Se io come nell’esempio chiamo “fileOpen” e questo torna un errore di tipo “IoError”
+, non posso dire che la mia funzione ritorna un Result che nel caso di errore ci mette una stringa , perchè i tipi non matchano e non va bene.
+Ad esempio il codice messo nella figura \ref{fig:schema-processo} non è proprio il massimo per leggibilità, se vogliamo renderlo più sintestico possiamo migliorarlo con
+l'uso del'operatore \textbf{?}.
+Codice migliorato:
+\begin{rustbox}[Utilizzo operatore ?]
+    fn read_file(name: &str)-> Result<String,io::Error> {
+        let file = File::open(name)?;
+        let mut s = String::new();
+        file.read_to_string(&mut s)?;
+        Ok(s)
+    }
+\end{rustbox}
+
+\subsubsection{Propagare errori eterogenei}
+
+Fino ad ora abbiamo tornato gli stessi errori , ma se voglio tornare errori diversi nella stessa funzione come si fa?
+
+La libreria standard mette a disposizione l’implementazione generica del tratto \textbf{From}, che converte qualsiasi valore che implementi il
+tratto \textbf{Error} in \textbf{Box<dyn error::Error>} , perchè ha sempre la stessa dimensione 8 byte.
+Un box a un oggetto tratto dyn di Error , perchè quell’oggetto li implementa il tratto Error
+Si può risalire allo specifico errore tramite l’utilizzo del \textbf{downcast\_ref()} a patto che si conosca l’implementazione della funzione che genera gli errori.
+
+
+\begin{rustbox}[Errori eterogenei]
+
+    fn sum_file(path: &Path) -> Result<i32, Box<dyn error::Error>> {
+        let mut file = File::open(path)?; // io::Error -> Box<dyn error::Error>
+        let mut contents = String::new();
+        file.read_to_string(&mut contents)?; // io::Error -> Box<dyn error::Error>
+
+        let mut sum = 0;
+        for line in contents.lines() {
+            sum += line.parse::<i32>()?; // ParseIntError -> Box<dyn error::Error>
+        }
+
+        Ok(sum)
+    }
+
+    fn handle_sum_file_errors(path: &Path) {
+        match sum_file(path) {
+            Ok(sum) => println!("sum is {}", sum),
+            Err(err) => {
+                if let Some(e) = err.downcast_ref::<io::Error>() {
+                    // tratto io::Error
+                } else if let Some(e) = err.downcast_ref::<ParseIntError>() {
+                    // tratto ParseIntError
+                } else {
+                    unreachable!(); // non può capitare
+                }
+            }
+        }
+    }
+
+\end{rustbox}
+
+
+Se voglio propagare errori senza forzare il sistema dei tipi,possiamo implementare errori custom.Tutti
+gli errori custom devono implementare il tratto Error e conseguentemente anche i tratti Debug e Display
+L’utilizzo di un enum permette di racchiudere i diversi tipi di errore da gestire successivamente tramite l’utilizzo del costrutto match.
+È necessario implementare il tratto From per convertire i diversi errori nel tipo custom da propagare.
+
+\begin{rustbox}[Struct per errori]
+    #[derive(Debug)]
+    enum SumFileError{
+        Io(io::Error),
+        Parse(ParseIntError),
+    }
+\end{rustbox}
+
+
+
+\subsection{{write!} vs {println!} vs {format!} in Rust}
+
+Sono tre macro per scrivere/formattare testo, ma con scopi molto diversi.
+
+\subsubsection{{println!}}
+
+Scrive su \textbf{stdout} e aggiunge automaticamente un \textbf{newline} alla fine.
+È la scelta più semplice per output a terminale.
+
+\begin{rustbox}
+    println!("Ciao, {}!", "mondo"); // → "Ciao, mondo!\n"
+\end{rustbox}
+
+\begin{itemize}
+    \item Scrive \textbf{sempre e solo} su stdout
+    \item Non restituisce un \texttt{Result} → non gestisce errori di scrittura
+    \item Variante senza newline: \texttt{print!}
+\end{itemize}
+
+\subsubsection{{write!}}
+
+Scrive su \textbf{qualsiasi tipo} che implementa il trait \texttt{std::fmt::Write}
+o \texttt{std::io::Write} (file, buffer, stringhe, stderr, socket\dots).
+\textbf{Non aggiunge} il newline.
+
+\begin{rustbox}
+    use std::io::Write;
+
+    let mut buf = Vec::new();
+    write!(buf, "Ciao, {}!", "mondo").unwrap(); // scrive in un Vec<u8>
+
+    let mut s = String::new();
+    write!(s, "valore: {}", 42).unwrap();       // scrive in una String
+
+    writeln!(s, " fatto");                       // aggiunge newline
+\end{rustbox}
+
+\begin{itemize}
+    \item Restituisce un \texttt{Result} → \textbf{devi gestire l'errore}
+    (es.\ con \texttt{.unwrap()} o \texttt{?})
+    \item Variante con newline: \texttt{writeln!}
+    \item Può scrivere su stderr: \texttt{write!(std::io::stderr(), "errore!")}
+\end{itemize}
+
+\subsubsection{{format!}}
+
+\textbf{Non scrive da nessuna parte}: costruisce e restituisce una \textbf{String}
+formattata. È utile quando hai bisogno di comporre una stringa prima di usarla altrove.
+
+\begin{rustbox}
+    let s = format!("Ciao, {}!", "mondo"); // → String "Ciao, mondo!"
+
+    let nome = "Alice";
+    let eta = 30;
+    let presentazione = format!("{} ha {} anni", nome, eta);
+    println!("{}", presentazione);
+\end{rustbox}
+
+\begin{itemize}
+    \item \textbf{Restituisce} una \texttt{String} (alloca in heap)
+    \item Non scrive su nessun output
+    \item Non restituisce un \texttt{Result} → non può fallire
+\end{itemize}
+
+\subsection*{Tabella riassuntiva}
+
+\begin{center}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        & \texttt{println!} & \texttt{write!} & \texttt{format!} \\
+        \hline
+        \textbf{Destinazione}    & stdout      & Qualsiasi \texttt{Write}   & Nessuna \\
+        \textbf{Ritorna}         & \texttt{()} & \texttt{Result}            & \texttt{String} \\
+        \textbf{Newline}         & Automatico  & No (usa \texttt{writeln!}) & No \\
+        \textbf{Gestione errori} & Nessuna     & Necessaria                 & Nessuna \\
+        \textbf{Alloca heap}     & No          & No                         & Sì \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsubsection{Regola pratica}
+
+\begin{itemize}
+    \item Usa \texttt{println!} per debug rapido o output semplice a terminale.
+    \item Usa \texttt{write!} quando devi scrivere su file, buffer, stringhe
+    dinamiche, o quando vuoi controllo sugli errori.
+    \item Usa \texttt{format!} quando devi costruire una \texttt{String}
+    da riutilizzare nel codice, senza stamparla immediatamente.
+\end{itemize}
+
+

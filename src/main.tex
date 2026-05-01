@@ -1,0 +1,275 @@
+% Preamble
+\documentclass[11pt]{article}
+
+%----------------------------
+% Packages
+%----------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{animate}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{tabularx}
+
+
+\usetikzlibrary{arrows.meta}
+\tcbuselibrary{listings, skins, breakable}
+
+\renewcommand{\arraystretch}{1.5}
+
+%----------------------------
+% Layout pagina
+%----------------------------
+\geometry{a4paper, margin=2.2cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Programmazione di Sistema}
+\rhead{A.A. 2024/2025}
+\cfoot{\thepage}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlist[itemize]{itemsep=0.2em}
+\setlist[enumerate,2]{itemsep=0.2em, label=\arabic*}
+\setcounter{secnumdepth}{4}
+
+\usepackage{titlesec}
+\usepackage{booktabs}
+\titleformat{\paragraph}{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+
+%----------------------------
+% Colori
+%----------------------------
+\definecolor{objectivesblue}{RGB}{195,215,255}
+\definecolor{questionpurple}{RGB}{85,60,154}
+\definecolor{exercisegreen}{RGB}{150,210,150}
+\definecolor{approfblue}{RGB}{195,215,255}
+
+% Colori Rust (tema One Dark)
+\definecolor{rustbg}{RGB}{40,44,52}          % sfondo scuro (One Dark)
+\definecolor{rustfg}{RGB}{220,223,228}       % testo principale molto chiaro
+\definecolor{rustcomment}{RGB}{146,151,161}  % commenti leggibili ma soft
+\definecolor{rustorange}{RGB}{209,154,102}   % arancio
+\definecolor{rustgreen}{RGB}{152,195,121}    % verde stringhe
+\definecolor{rustblue}{RGB}{97,175,239}      % tipi
+\definecolor{rustred}{RGB}{224,108,117}      % keyword
+
+
+%----------------------------
+% Ambienti: appunti generali
+%----------------------------
+\newcommand{\Obiettivi}[1]{%
+    \vspace{0.4em}\noindent
+    \fcolorbox{black}{objectivesblue!35}{%
+        \parbox{0.97\linewidth}{{\large\textbf{Obiettivi: }}#1}%
+    }
+    \vspace{0.4em}
+}
+
+\newcommand{\domanda}[1]{%
+    \vspace{0.4em}\noindent
+    {\color{questionpurple}\large\bfseries #1}
+    \vspace{0.4em}
+}
+
+\newcommand{\concetto}[1]{%
+    \vspace{0.4em}\noindent
+    \fcolorbox{black}{yellow!25}{%
+        \parbox{0.97\linewidth}{\textbf{Concetto chiave: }#1}%
+    }
+    \vspace{0.4em}
+}
+
+\newcounter{esercizio}
+\newcommand{\esercizio}[2][]{%
+    \refstepcounter{esercizio}%
+    \vspace{0.6em}\noindent
+    \fcolorbox{black}{exercisegreen!25}{%
+        \parbox{1.1\linewidth}{%
+            \textbf{Esercizio \theesercizio}%
+            \ifx
+                \relax\detokenize{#1}\relax\else
+                \textbf{ (#1)}
+            \fi
+            \par\medskip #2%
+        }%
+    }
+    \vspace{0.4em}
+}
+
+\newcommand{\approfondimento}[1]{%
+    \vspace{0.4em}\noindent
+    \fcolorbox{black}{approfblue}{%
+        \parbox{0.97\linewidth}{\textbf{Approfondimento}\par\vspace{0.5em}#1}%
+    }
+    \vspace{0.4em}
+}
+
+\newcommand{\attenzione}[1]{%
+    \vspace{0.4em}\noindent
+    \fcolorbox{black}{red!15}{%
+        \parbox{0.97\linewidth}{\textbf{Attenzione: }#1}%
+    }
+    \vspace{0.4em}
+}
+
+\newcommand{\nota}[1]{%
+    \vspace{0.4em}\noindent
+    \fcolorbox{black}{gray!15}{%
+        \parbox{0.97\linewidth}{\textbf{Nota: }#1}%
+    }
+    \vspace{0.4em}
+}
+
+\newcommand{\repl}[1]{\textcolor{red}{\textbf{#1}}}
+
+%----------------------------
+% Colori box Rust stile chiaro
+%----------------------------
+\definecolor{rustbg}{RGB}{245,237,196}      % sfondo giallo chiaro
+\definecolor{rustfg}{RGB}{30,30,30}         % testo quasi nero
+\definecolor{rustcomment}{RGB}{90,90,90}    % commenti grigio scuro
+\definecolor{rustred}{RGB}{180,60,40}       % keyword rosso/mattone
+\definecolor{rustblue}{RGB}{60,90,160}      % tipi / parole blu
+\definecolor{rustgreen}{RGB}{20,120,70}     % stringhe
+\definecolor{rustorange}{RGB}{160,120,40}   % bordo titolo
+\definecolor{rustgray}{RGB}{70,70,70}       % testo titolo
+
+%----------------------------
+% Linguaggio Rust
+%----------------------------
+\lstdefinelanguage{Rust}{
+    keywords={fn, let, mut, if, else, while, for, loop, match, return,
+    use, mod, pub, struct, enum, impl, trait, where, in, as,
+    type, const, static, unsafe, extern, crate, self, super,
+    move, ref, Box, Vec, Option, println!, Result, Some, None, Ok, Err, true, false},
+    keywordstyle=\color{rustred}\bfseries,
+    ndkeywords={i8, i16, i32, i64, u8, u16, u32, u64, f32, f64,
+    bool, char, String, usize, isize},
+    ndkeywordstyle=\color{rustblue},
+    sensitive=true,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    commentstyle=\color{rustcomment}\itshape,
+    stringstyle=\color{rustgreen},
+    morestring=[b]",
+}
+
+\newcounter{rustcounter}
+
+%----------------------------
+% Box codice Rust
+%----------------------------
+\newtcblisting{rustbox}[1][Senza nome]{
+    listing only,
+    listing options={
+        language=Rust,
+        basicstyle=\ttfamily\small\color{rustfg},
+        breaklines=true,
+        showstringspaces=false,
+        tabsize=4,
+        numbers=left,
+        numberstyle=\tiny\color{rustcomment},
+        numbersep=8pt,
+    },
+    colback=rustbg,
+    colframe=black!55,
+    arc=4pt,
+    boxrule=0.8pt,
+    breakable,
+    title={\textcolor{rustgray}{\normalfont\bfseries \faRust\ Rust}},
+    attach boxed title to top left={yshift=-2.5mm, xshift=6mm},
+    boxed title style={
+        colback=rustbg,
+        colframe=black!55,
+        arc=3pt,
+        boxrule=0.8pt
+    },
+    after={
+        \vspace{-4pt}
+        \stepcounter{rustcounter}
+        \par\noindent\centering
+        {\small\textbf{Code \therustcounter: #1}}
+        \par\vspace{0pt}
+    },
+}
+
+%----------------------------
+% Documento
+%----------------------------
+\begin{document}
+
+    \begin{center}
+    {\LARGE \textbf{Programmazione di Sistema}}
+        \\[0.5em]
+        {\large Appunti}\\[0.2em]
+        {\large Simone De Stefano}\\[0.2em]
+        {\large A.A. 2024/2025}
+    \end{center}
+
+    \vspace{1em}
+    \hrule
+    \vspace{1em}
+
+    \tableofcontents
+    \newpage
+
+%==================================================
+
+
+    \section{Lezione 1 - Allocazione della memoria}
+    \input{lezione-1-allocazione-della-memoria}
+
+
+    \section{Lezione 2 - Introduzione a Rust}
+    \input{lezione-2-rust}
+
+
+    \section{Lezione 3 - Possesso}
+    \input{lezione-3-possesso}
+
+
+    \section{Lezione 4 - Tipi Composti}
+    \input{lezione-4-tipi-composti}
+
+
+    \section{Lezione 5 - Gestione degli errori}
+    \input{lezione-5-gestione-degli-errori}
+
+
+    \section{Lezione 6 - Modularità}
+    \input{lezione-6-modularità}
+
+    \section{Lezione 7 - Polimorfismo e Trait}
+    \input{lezione-7-polimorfismo-e-trait}
+    
+    \section{Lezione 8 - Test}
+    \input{lezione-8-test}
+
+    \section{Lezione 9 - Collezioni di dati}
+    \input{lezione-9-collezioni_di_dati}
+
+    \section{Lezione 10 - File I/O}
+    \input{lezione-10-file-io}
+
+    \section{Lezione 11 - Chiusure}
+    \input{lezione-11-clousure}
+
+    \section{Lezione 12 - Iteratori}
+    \input{lezione-12-iteratori}
+
+    \section{Lezione 13 - Smart Pointer}
+    \input{lezione-13-smart-pointer}
+\end{document}

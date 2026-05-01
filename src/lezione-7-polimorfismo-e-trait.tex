@@ -1,0 +1,485 @@
+Tratti e programmazione generica sono due modi diversi di implementare il Polimorfismo , non sono due modi alternativi ma sono due cose intrecciate e
+possono essere combinate insieme.
+
+Polimorfismo offre comportamenti comuni a cose che sono eterogenee tra di loro , in Rust c’è.
+
+\nota {In Rust non c’è l’ereditarietà}
+
+\subsection{Tratto}
+In Rust un tratto è un insieme di funzionalità che possono essere implementate da più tipi diversi.
+
+Un tratto esprime la capacità di un tipo di eseguire una certa funzionalità
+\begin{itemize}
+    \item Un tipo che implementa std::io::Display può essere stampato tramite println!() usando il formato {}
+    \item Un tipo che implementa std::iter::Iterator può produrre una sequenza di valori
+    \item Un tipo che implementa std::clone::Clone può creare copie del proprio valore
+\end{itemize}
+
+\domanda{Come si definisce un tratto?}
+
+Un tratto si definisce usando la parola chiave \textbf{trait} seguita dal nome del tratto e da un blocco di codice che contiene le firme dei metodi che devono essere
+implementati dai tipi che implementano quel tratto.
+
+\begin{rustbox}
+    trait NomeTratto {
+        fn nome_metodo(&self) -> TipoRitorno;
+        fn altro_metodo(&self, argomento: TipoArgomento) -> TipoRitorno;
+    }
+\end{rustbox}
+
+\domanda{Come si implementa un tratto per un dato tipo?}
+
+Per implementare un tratto per un dato tipo si usa la parola chiave \textbf{impl} seguita dal nome del tratto, dalla parola chiave \textbf{for} e dal nome del tipo, e da un blocco di codice che contiene l’implementazione dei metodi richiesti dal tratto.
+\begin{rustbox}
+    impl Trait for Type {
+        fn nome_metodo(&self) -> TipoRitorno {
+            // implementazione del metodo
+        }
+        fn altro_metodo(&self, argomento: TipoArgomento) -> TipoRitorno {
+            // implementazione del metodo
+        }
+    }
+\end{rustbox}
+
+Un tratto può essere implementato da molti tipi diversi, e un tipo può implementare molti tratti diversi.
+Un tratto può essere implementato anche per tipi già esistenti,con alcune restrizioni.
+
+\begin{rustbox}
+    impl Trait for i32 {
+        // implementazione del tratto per il tipo esistente
+    }
+\end{rustbox}
+
+\domanda{Come si invocano i metodi di un tratto?}
+
+Per invocare un metodo di un tratto su un valore di un tipo che implementa quel tratto, si può usare la sintassi del punto come per qualsiasi altro metodo, oppure si
+può usare la sintassi del tratto per specificare esplicitamente quale tratto si vuole usare.
+\begin{rustbox}
+    let valore: TipoCheImplementaTratto = ...;
+    valore.nome_metodo(); // sintassi del punto
+    Trait::nome_metodo(&valore); // sintassi del tratto
+\end{rustbox}
+
+Rust da la possibilità di creare delle funzioni che possono essere applicate non esclusivamente a un dato, ma a una famiglia di dati.
+Ad esempio possiamo avere questa funzione :
+\begin{rustbox}
+    fn check<T: NomeTrait>(valore: T) {
+        println!("{}", valore);
+    }
+\end{rustbox}
+
+Questa funzione accetta come parametro solo i valori il cui tipo implementa il tratto NomeTrait, e all’interno della funzione possiamo usare i metodi del tratto su quel valore.
+Tentativi di passare alla funzione un valore di un tipo che non implementa il tratto NomeTrait genererà un errore di compilazione.
+
+I tratti li possiamo usare in due modi diversi:
+\begin{itemize}
+    \item Come vincoli di tipo per la programmazione generica, come nell’esempio precedente, dove il tratto viene usato per specificare che la funzione check accetta
+    solo valori di tipi che implementano il tratto NomeTrait.
+    \item Come tipi dinamici, usando la sintassi \textbf{dyn Trait}, che permette di creare un puntatore a un valore di un tipo che implementa il tratto Trait,
+    senza specificare il tipo esatto del valore.
+    \begin{rustbox}
+        fn check(valore: &dyn NomeTrait) {
+            println!("{}", valore);
+        }
+    \end{rustbox}
+\end{itemize}
+
+L'invocazione dinamica genera un fat pointer, che è un puntatore a un valore di un tipo che implementa il tratto, insieme a un puntatore alla tabella dei
+metodi del tratto per quel tipo, che permette di invocare i metodi del tratto su quel valore senza conoscere il suo tipo esatto.
+
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|p{4.2cm}|p{5.2cm}|p{5.2cm}|}
+        \hline
+        \textbf{Aspetto}    & \textbf{\texttt{\&dyn Trait}}                     & \textbf{\texttt{T: Trait}}               \\
+        \hline
+        Tipo concreto       & Nascosto dietro l'oggetto-tratto                  & Noto al compilatore                      \\
+        \hline
+        Tipo di invocazione & Dinamica                                          & Statica                                  \\
+        \hline
+        Monomorfizzazione   & No                                                & Sì                                       \\
+        \hline
+        Vincoli sui trait   & Richiede trait \emph{object-safe}                 & Può combinare più vincoli con \texttt{+} \\
+        \hline
+        Quando usarlo       & Utile per un'unica interfaccia verso tipi diversi & Utile quando conta l'efficienza          \\
+        \hline
+        Codice generato     & Un solo codice generico con dispatch dinamico     & Codice specializzato per ogni tipo       \\
+        \hline
+    \end{tabular}
+    \caption{Confronto tra \texttt{\&dyn Trait} e \texttt{T: Trait}}
+\end{table}
+
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/dynTrait}    % Ridimensiona
+    \caption{Result}
+\end{figure}
+
+Non tutti i tratti possono essere usati come tipi dinamici, solo quelli che soddisfano alcune condizioni, ovvero tutti i suoi metodi
+devono ricevere :
+\begin{itemize}
+    \item &self o &mut self come primo argomento, non è lecito che possano ricevere self direttamente per valore
+    \item Non devono restituire Self come tipo di ritorno, perché altrimenti non sarebbe possibile sapere quale tipo esatto restituirebbe quel metodo
+    \item Non devono avere metodi con parametri di tipo generico, perché altrimenti non sarebbe possibile sapere quali tipi esatti accettano quei metodi
+\end{itemize}
+
+Altrimenti il compilatore non sarebbe in grado di generare la tabella dei metodi per quel tratto, e quindi non sarebbe possibile usare quel tratto come tipo dinamico.
+
+\paragraph*{Tratti con implementazione di default}
+
+Un tratto può fornire un’implementazione di default per i suoi metodi, in modo che i tipi che implementano quel tratto non siano obbligati a fornire un’implementazione
+per quei metodi, ma possono semplicemente usare l’implementazione di default fornita dal tratto.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/implDefault}    % Ridimensiona
+    \caption{Result}
+\end{figure}
+
+
+I tratti sono legati tra di loro in una relazione di dipendenza , a volte negativa , perchè chi gode del tratto \textit{drop} non può avere il tratto
+\textit{copy} e viceversa , chi ha il tratto \textit{copy} deve avere il tratto \textit{clone ,} serve a garantire la coerenza delle cose
+Esistono anche tratti privi di metodi (tratti marker) che definisce una proprietà del tipo. Ad esempio i tratti della programmazione concorrente Sync e
+Send sono tratti privi di metodi e i tipi possono godere del tratto Sync oppure Send oppure di entrambi oppure di nessuno dei due.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/trait}    % Ridimensiona
+    \caption{Result}
+\end{figure}
+
+\paragraph*{Super-tratti}
+Un tratto può essere un super-tratto di un altro tratto, il che significa che il secondo tratto richiede che i tipi che lo implementano implementino anche il primo tratto.
+Ad esempio, se abbiamo un tratto TraitB che è un super-tratto di TraitA, allora qualsiasi tipo che implementa TraitB deve anche implementare TraitA, e può usare i
+metodi di TraitA oltre a quelli di TraitB.
+\begin{rustbox}
+    trait Traitsuper{
+        fn metodo_a(&self);
+    }
+    trait TraitB: Traitsuper {
+        fn metodo_b(&self);
+    }
+\end{rustbox}
+
+Un esempio è Copy che è un super-tratto di Clone, perché qualsiasi tipo che implementa Copy deve anche implementare Clone, e può usare i metodi di Clone oltre a quelli di Copy.
+Ma non vale il contrario, perché un tipo che implementa Clone non deve necessariamente implementare Copy, e non può usare i metodi di Copy se non implementa anche quel tratto.
+
+\subsubsection{Tratti nella libreria standard}
+La libreria standard di Rust definisce molti tratti che rappresentano funzionalità comuni a molti tipi diversi, come ad esempio:
+\begin{itemize}
+    \item std::io::Read e std::io::Write per la lettura e la scrittura di dati
+    \item std::iter::Iterator per la produzione di sequenze di valori
+    \item std::clone::Clone per la clonazione di valori
+    \item std::fmt::Display e std::fmt::Debug per la formattazione
+    \item std::cmp::PartialEq e std::cmp::PartialOrd per il confronto di valori
+    \item std::ops::Add, std::ops::Sub, std::ops::Mul, std::ops::Div per le operazioni aritmetiche
+\end{itemize}
+
+L'implementazione di alcuni di questi tratti può essere aggiunta automaticamente ai tipi definiti dall'utente
+attraverso l'uso della macro \textbf{#[derive(Clone, Debug, PartialEq)]}, che dice al compilatore di generare automaticamente
+l'implementazione dei tratti Clone, Debug e PartialEq per quel tipo, se possibile.
+\begin{rustbox}
+    #[derive(Clone, Debug, PartialEq)]
+    struct NomeStruttura {
+        campo1: Tipo1,
+        campo2: Tipo2,
+    }
+\end{rustbox}
+
+Un tratto che non possiamo implementare automaticamente con la macro #[derive] è il tratto Display, perché richiede un’implementazione personalizzata
+del metodo fmt, che specifica come visualizzare il valore di quel tipo quando viene stampato usando il formato {}.
+La stampa è rivolta all'utente finale e non al programmatore,quindi deve essere leggibile.
+Quindi dobbiamo farlo a mano in questo modo:
+\begin{rustbox}
+    use std::fmt;
+    struct NomeStruttura {
+        campo1: Tipo1,
+        campo2: Tipo2,
+    }
+    impl fmt::Display for NomeStruttura {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            write!(f, "NomeStruttura {{ campo1: {}, campo2: {} }}", self.campo1, self.campo2)
+        }
+    }
+\end{rustbox}
+
+\paragraph{Tratti per il confronto di valori}
+I tratti PartialEq e PartialOrd sono usati per il confronto di valori, e definiscono i metodi eq, ne, lt, le, gt e ge per confrontare i valori di un tipo.
+Il tratto PartialEq definisce i metodi eq e ne per confrontare l’uguaglianza e la disuguaglianza di valori, mentre il tratto PartialOrd
+definisce i metodi lt, le, gt e ge per confrontare l’ordinamento di valori.
+Se un tipo implementa il tratto PartialEq, allora possiamo usare l’operatore == per confrontare i valori di quel tipo, e se un tipo implementa il tratto PartialOrd
+allora possiamo usare gli operatori <, <=, > e >= per confrontare i valori di quel tipo.
+
+Sono legati tra loro in questa relazione di dipendenza :
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        line/.style={draw, -{Latex[length=3mm,width=2mm]}, line width=0.8pt},
+        topbox/.style={
+            draw=black!55,
+            rounded corners=10pt,
+            minimum width=4.8cm,
+            minimum height=1.5cm,
+            font=\bfseries\ttfamily\Large,
+            text=traitblue,
+            align=center
+        },
+        sidebox/.style={
+            draw=black!55,
+            rounded corners=10pt,
+            minimum width=5.6cm,
+            minimum height=1.5cm,
+            font=\bfseries\ttfamily\Large,
+            text=traitblue,
+            align=center
+        }
+    ]
+
+% Nodi
+        \node[topbox]  (pe)  at (0,3.2)   {PartialEq};
+        \node[sidebox] (eq)  at (-4.7,0.6) {Eq};
+        \node[sidebox] (po)  at ( 4.7,0.6) {PartialOrd};
+        \node[topbox]  (ord) at (0,-2.0)  {Ord};
+
+% Frecce superiori: Eq -> PartialEq, PartialOrd -> PartialEq
+        \draw[line]
+        ([xshift=1.2cm]eq.north) --
+        ([xshift=-1.0cm]pe.south);
+
+        \draw[line]
+        ([xshift=-1.2cm]po.north) --
+        ([xshift=1.0cm]pe.south);
+
+% Frecce inferiori: Ord -> Eq, Ord -> PartialOrd
+        \draw[line]
+        ([xshift=-1.0cm]ord.north) --
+        ([xshift=1.2cm]eq.south);
+
+        \draw[line]
+        ([xshift=1.0cm]ord.north) --
+        ([xshift=-1.2cm]po.south);
+
+    \end{tikzpicture}
+    \caption{Relazione tra \textbf{PartialEq}, \textbf{Eq}, \textbf{PartialOrd} e \textbf{Ord}}
+\end{figure}
+
+Vediamo che :
+\begin{itemize}
+    \item Il tratto \textbf{PartialEq} è un super-tratto di \textbf{Eq} e di \textbf{PartialOrd} , perché qualsiasi tipo che implementa \textbf{Eq} deve anche implementare \textbf{PartialEq},
+    e qualsiasi tipo che implementa \textbf{PartialOrd} deve anche implementare \textbf{PartialEq}. Il tratto \textbf{PartialEq} non ha super-tratti, cioè non richiede
+    l'implementazione di altri tratti.
+    \item Il tratto \textbf{Eq} non aggiunge nuovi metodi(tratto marker), ma rafforza il significato dell'uguaglianza, sotto-tratto di \textbf{PartialEq}.
+    \item Il tratto \textbf{PartialOrd} aggiunge nuovi metodi per il confronto di ordinamento, ma non rafforza il significato dell'uguaglianza, sotto-tratto di \textbf{PartialEq}.
+    \item I tratti \textbf{Eq} e \textbf{PartialOrd} sono super-tratti di \textbf{Ord}, perché qualsiasi tipo che implementa \textbf{Ord} deve anche implementare entrambi.
+\end{itemize}
+
+\paragraph{Tratto Display e Debug}
+
+Il tratto \textbf{Display} è usato per la formattazione di valori in modo leggibile per l'utente finale, mentre il tratto \textbf{Debug} è usato per la
+formattazione di valori in modo leggibile per il programmatore, principalmente a scopo di debug.
+Il tratto \textbf{Display} richiede un’implementazione personalizzata del metodo fmt, che specifica come visualizzare il valore di quel tipo quando viene stampato usando il formato {},
+mentre il tratto \textbf{Debug} fornisce un’implementazione di default del metodo fmt, che visualizza il valore di quel tipo in modo più dettagliato e adatto al debug,
+usando il formato {:?}.
+Se un tipo implementa il tratto \textbf{Display}, allora possiamo usare il formato {} per stampare i valori di quel tipo, e se un tipo implementa il tratto \textbf{Debug} allora possiamo usare il formato {:?} per stampare i valori di quel tipo.
+Il tratto Display deve essere implementato a mano, mentre il tratto Debug può essere implementato automaticamente con la macro #[derive(Debug)], che dice al compilatore di generare automaticamente
+l'implementazione del tratto Debug per quel tipo, se possibile.
+
+\paragraph{Tratto Clone e Copy}
+
+Il tratto \textbf{Clone} è usato per la clonazione di valori,e definisce il metodo clone per creare una copia di un valore di quel tipo,
+mentre il tratto \textbf{Copy} è usato per i tipi che possono essere copiati semplicemente con un'operazione di copia bit a bit, senza bisogno di chiamare il metodo clone.
+Il tratto \textbf{Copy} è un sotto-tratto di \textbf{Clone}, perché qualsiasi tipo che implementa \textbf{Copy} deve anche implementare \textbf{Clone}, ma non vale il contrario, perché un tipo che implementa \textbf{Clone} non deve necessariamente implementare \textbf{Copy}.
+Il tratto \textbf{Clone} è derivabile automaticamente con la macro #[derive(Clone)], che dice al compilatore di generare automaticamente l'implementazione del tratto Clone per quel tipo, se possibile, mentre il tratto \textbf{Copy} è derivabile automaticamente con la macro #[derive(Copy)].
+Un oggetto può implementare Copy se e solo tutti i suoi campi contenuti all'interno sono copiabili, basta che un campo non lo sia e allora non possiamo implementare Copy per quel tipo.
+Se un tipo implementa il tratto \textbf{Clone}, allora possiamo usare il metodo clone per creare una copia di un valore di quel tipo, e se un tipo implementa il tratto \textbf{Copy} allora possiamo semplicemente copiare i valori di quel tipo usando l'operatore di assegnazione o passando i valori per valore, senza bisogno di chiamare il
+metodo clone.
+
+Il tratto Copy è un tratto marker, perché non definisce nuovi metodi, ma indica solo che un tipo può essere copiato con un'operazione di copia bit a bit,
+mentre il tratto Clone definisce un metodo per la clonazione di valori, e può essere implementato per tipi che non
+possono essere copiati con un'operazione di copia bit a bit, come ad esempio i tipi che contengono dati heap-allocated o che hanno risorse esterne da gestire.
+
+Il tratto Clone effettua una copia in profondità del valore, mentre il tratto Copy effettua una copia superficiale del valore, quindi è importante scegliere quale
+tratto implementare in base alle caratteristiche del tipo e alle esigenze di clonazione dei valori di quel tipo, per evitare problemi di prestazioni o di gestione delle risorse,
+dato che l'onerosità di una copia in profondità può essere significativa per tipi complessi o che contengono dati heap-allocated, mentre l'efficienza di una copia superficiale
+può essere vantaggiosa per tipi semplici o che contengono solo dati stack-allocated.
+
+Usiamo il tratto Clone quando vogliamo passare da un &T a un T, quindi vogliamo il possesso del dato.
+
+I puntatori non sono copiabili,quindi se una struct al suo interno ha un campo che è un puntatore, allora non possiamo implementare il tratto Copy per quella struct.
+
+\paragraph{Tratto Drop}
+Il tratto \textbf{Drop} è usato per la gestione delle risorse,e definisce il metodo drop per specificare cosa deve succedere quando un valore di quel tipo viene
+distrutto, ad esempio quando esce dallo scope o quando viene sovrascritto da un nuovo valore.
+Il tratto \textbf{Drop} è un tratto speciale, perché non può essere implementato per tipi che implementano il tratto \textbf{Copy}.In pratica se il tipo è Copy
+come ad esempio i tipi primitivi(i32,f64...), allora non può implementare Drop.
+Non può essere derivato automaticamente con la macro #[derive(Drop)], perché richiede un’implementazione personalizzata del metodo drop, che specifica
+come gestire le risorse di quel tipo quando viene distrutto.
+Se un tipo implementa il tratto \textbf{Drop}, allora il metodo drop viene chiamato automaticamente dal compilatore quando un valore di quel tipo viene distrutto,
+e possiamo usare il metodo drop per liberare le risorse di quel tipo, come ad esempio chiudere un file, liberare la memoria heap-allocated o rilasciare una
+connessione di rete.
+Il tratto drop ha un unico metodo drop, possiamo anche implementare noi per una specifica struttura.
+
+\begin{rustbox}
+    struct NomeStruttura {
+        campo1: Tipo1,
+        campo2: Tipo2,
+    }
+    impl Drop for NomeStruttura {
+        fn drop(&mut self) {
+            println!("Il valore di NomeStruttura è stato distrutto");
+        }
+    }
+\end{rustbox}
+
+Il metodo drop possiamo sia chiamarlo esplicitamente usando la sintassi std::mem::drop(valore), che consente di distruggere un valore di quel tipo in modo esplicito,
+ad esempio per liberare le risorse di quel tipo prima che venga distrutto automaticamente dal compilatore, oppure possiamo lasciare che il metodo drop venga
+chiamato automaticamente dal compilatore quando un valore di quel tipo viene distrutto, ad esempio quando esce dallo scope o quando viene sovrascritto da un nuovo valore.
+
+Se facciamo una cosa del genere :
+\begin{rustbox}
+    struct S(i32);
+
+    impl Drop for S {
+        fn drop(&mut self) {
+            println!("Il valore di NomeStruttura è stato distrutto");
+        }
+    }
+    fn main() {
+        let valore = vec![S(1), S(2), S(3)];
+    }
+\end{rustbox}
+
+Con ciò vogliamo dire che quando \textbf{valore} esce dallo scope alla fine della funzione main, allora il metodo drop viene chiamato automaticamente
+per ogni elemento del vettore valore, e quindi vedremo stampato "Il valore di NomeStruttura è stato distrutto" tre volte, una per ogni elemento del vettore,
+perchè tutti gli elementi al suo interno vengono rilasciati.
+E solo dopo che butto via il suo contenuto allora viene rilasciato anche la memoria allocata per il vettore stesso,
+e quindi viene chiamato anche il metodo drop per il vettore valore, ma in questo caso non vedremo stampato nulla, perché il metodo drop del vettore valore non fa nulla.
+
+\paragraph{Tratto From e Into}
+Il tratto \textbf{From} e il tratto \textbf{Into} sono usati per la conversione di tipi, e definiscono i metodi from e into per specificare come convertire un valore di un tipo in un valore di un altro tipo.
+Questi tratti sono implementabili soltanto per tipi di cui si conosce a priori la dimensione, ovvero per tipi che implementano il tratto Sized(è un tratto
+marker che indica che un tipo ha una dimensione nota a tempo di compilazione).Uno slice ad esempio
+non è Sized,so che ci sono degli i32 ad esempio, ma non so quanti, quindi non posso implementare From e Into per uno slice.
+Anche &str anche non è Sized.
+
+I tratti sono perfettamente duali tra di loro, scrivere T:From<i32> è esattamente equivalente a scrivere i32:Into<T>,
+perché se un tipo T implementa il tratto From<i32>, allora il tratto Into<T> è automaticamente implementato per i32, e viceversa, se un tipo T implementa il tratto Into<i32>,
+allora il tratto From<T> è automaticamente implementato per i32.
+
+L'implementazione del From non è simmetrica, se è possibile passare da un tipo A a un tipo B, non è detto che sia possibile passare da B ad A,
+quindi non è detto che se un tipo T implementa il tratto From<i32>, allora i32 implementa il tratto From<T>, e viceversa.
+
+\begin{rustbox}[Definizione del tratto From e Into]
+    trait From<T> : Sized {
+        fn from(other: T) -> Self;
+    }
+    trait Into<T> : Sized {
+        fn into(self) -> T;
+    }
+\end{rustbox}
+
+Di solito è preferibile implementare  From.
+
+\paragraph{Tratto FromStr}
+
+Serve per poter beneficiare del metodo parse() per convertire una stringa in un valore di un certo tipo, ad esempio per convertire una stringa in un numero intero o in un numero a virgola mobile.
+Il tratto \textbf{FromStr} definisce il metodo from_str per specificare come convertire una stringa in un valore di quel tipo, e se un tipo implementa il
+tratto FromStr, allora possiamo usare il metodo parse() per convertire una stringa in un valore di quel tipo, specificando il tipo di destinazione tra parentesi
+angolari dopo la stringa.
+
+\begin{rustbox}
+    struct S(i32);
+
+    impl FromStr for S {
+        type Err = String; // tipo dell'errore in caso di fallimento della conversione,lo specifico io
+        fn from_str(s: &str) -> Result<Self, Self::Err> {
+            if !s.starts_with("S(") || !s.ends_with(")") {
+                return Err(format!("La stringa '{}' non ha il formato corretto per S", s));
+            }
+            let s = &s[2..s.len() - 1]; // rimuovo "S(" e ")" e spazi bianchi
+            Ok(S(s.parse().map_err(|e| format!("Errore di parsing: {}", e))?))
+        }
+    }
+
+    fn main() {
+        let s: S = "S(42)".parse::<S>();
+        println!("Il valore di s è: {:?}", s.0);
+    }
+\end{rustbox}
+
+Ritorno un Result perché la conversione da stringa a quel tipo potrebbe fallire, ad esempio se la stringa non ha il formato corretto o se contiene valori non
+validi per quel tipo, e in caso di fallimento della conversione, restituisco un errore di tipo String con un messaggio di errore che spiega cosa è andato storto.
+
+\subsection{Programmazione Generica}
+La programmazione generica è un paradigma di programmazione che permette di scrivere funzioni e tipi che possono operare su valori di tipi diversi, senza dover duplicare il codice per ogni tipo specifico.
+In Rust, la programmazione generica è supportata attraverso l’uso di parametri di tipo generici e tratti come vincoli di tipo.
+Un parametro di tipo generico è una variabile che rappresenta un tipo generico, e viene definito usando la sintassi <T> dopo il nome di una funzione o di un tipo.
+\begin{rustbox}
+    fn nome_funzione<T>(argomento: T) -> TipoRitorno {
+        // implementazione della funzione
+    }
+    struct NomeStruttura<T> {
+        campo: T,
+    }
+\end{rustbox}
+
+Quando il compilatore incontra la definizione di una funzione o di un tipo con parametri di tipo generici,
+non sa ancora quali tipi specifici saranno usati per quei parametri di tipo, quindi non può generare il codice per quella funzione o per quel tipo,
+ma controlla solo che sia tutto apposto a livello di sintassi e di semantica.
+Per risolvere questo problema, il compilatore usa un processo chiamato \textbf{monomorfizzazione}, che consiste nel generare una versione specifica della
+funzione o del tipo per ogni combinazione di tipi specifici che vengono usati per quei parametri di tipo.
+Ad esempio, se abbiamo una funzione generica che accetta un parametro di tipo T e restituisce un valore di tipo T, e usiamo quella funzione con un valore di tipo i32 e
+un valore di tipo f64, il compilatore genererà due versioni specifiche di quella funzione, una per i32 e una per f64, in modo che ogni versione
+possa essere compilata e ottimizzata separatamente.
+
+Quando incontriamo la parola chiave \textbf{where T : NomeTrait}, stiamo specificando un vincolo di tipo che dice che il tipo T deve implementare il tratto NomeTrait.
+
+\begin{rustbox}
+    fn max<T>(a: T, b: T) -> T
+    where
+    T: PartialOrd,
+        {
+        if a > b {
+            a
+        } else {
+            b
+        }
+    }
+\end{rustbox}
+
+Se il tipo T non implementa il tratto PartialOrd, allora il compilatore genererà un errore di compilazione, perché non sarebbe possibile confrontare i valori di tipo T usando l’operatore >.
+
+Si possono usare costrutti generici anche per definire tipi di dati generici, come ad esempio una struttura dati che rappresenta una coppia di valori di tipi diversi.
+\begin{rustbox}
+    struct Pair<T, U> {
+        first: T,
+        second: U,
+    }
+\end{rustbox}
+
+Per implementare questa struttura dati dobbiamo specificare i parametri di tipo T e U, che rappresentano i tipi dei campi first e second, e possiamo usare questa struttura dati con qualsiasi combinazione di tipi per quei campi.
+\begin{rustbox}
+    impl<T, U> Pair<T, U> {
+        fn new(first: T, second: U) -> Self {
+            Pair { first, second }
+        }
+    }
+\end{rustbox}
+
+Se voglio specificare che il mio tipo generico deve godere di più tratti posso usare la sintassi \textbf{where T: Trait1 + Trait2 + Trait3},
+che specifica che il tipo T deve implementare tutti e tre i tratti Trait1, Trait2 e Trait3.
+\begin{rustbox}
+    fn process<T>(value: T)
+    where
+    T: Trait1 + Trait2 + Trait3,
+        {
+        // implementazione della funzione che usa i metodi dei tratti
+    }
+\end{rustbox}
+
+
+Vedere lezione 13

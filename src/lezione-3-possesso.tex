@@ -1,0 +1,1622 @@
+\subsection{Possesso}\label{subsec:possesso}
+\attenzione{Ogni valore è posseduto da una è una sola variabile}
+
+Il borrow checker, verifica che questa cosa sia rispetta per ogni punto dell'esecuzione del programma.
+Possedere un valore significa essere responsabili del suo rilascio.
+
+Il rilascio avviene quando la variabile che lo possiede esce dal proprio scope sintattico o
+quando le viene assegnato un nuovo valore.Se non vogliamo aspettare che esce dal suo scope, possiamo
+usare il metodo \textbf{drop()}, che ci permette di rilasciare una variabile quando siamo sicuri che non ci servirà
+più senza aspettare che esca dal suo scope.
+
+Quando una variabile \textbf{a} viene assegnata a \textbf{b}, \textbf{b = a}, \textbf{a} cede il suo contenuto
+a \textbf{b}, nel momento in cui lo cede, \textbf{a} non c'è l'ha più, stiamo effettuando un \textbf{movimento} secondo Rust.
+
+% ==================================================
+% BLOCCO CODICE
+% ==================================================
+\newcommand{\CodeBlockVec}[1]{%
+    \draw[fill=yellow!15, draw=black!55, thick] (0.3,0.0) rectangle (7.8,10.2);
+
+    \ifnum
+        #1=1 \draw[red!70!black, thick, rounded corners] (0.45,8.95) rectangle (2.75,9.42);
+    \fi
+    \ifnum
+        #1=2 \draw[red!70!black, thick, rounded corners] (0.55,7.95) rectangle (7.10,8.48);
+    \fi
+    \ifnum
+        #1=3 \draw[red!70!black, thick, rounded corners] (3.10,6.95) rectangle (6.70,7.45);
+    \fi
+    \ifnum
+        #1=4 \draw[red!70!black, thick, rounded corners] (0.55,5.95) rectangle (2.95,6.45);
+    \fi
+    \ifnum
+        #1=5 \draw[red!70!black, thick, rounded corners] (0.95,4.95) rectangle (2.75,5.45);
+    \fi
+    \ifnum
+        #1=6 \draw[red!70!black, thick, rounded corners] (0.55,3.95) rectangle (1.00,4.42);
+    \fi
+    \ifnum
+        #1=7 \draw[red!70!black, thick, rounded corners] (0.55,2.65) rectangle (3.55,3.18);
+    \fi
+    \ifnum
+        #1=8 \draw[red!70!black, thick, rounded corners] (0.45,1.35) rectangle (0.90,1.82);
+    \fi
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,9.18) {fn main() \{};
+    \node[anchor=west, font=\ttfamily\small\color{brown!70!black}] at (0.8,8.22) {let mut v = Vec::with\_capacity(4);};
+    \node[anchor=west, font=\ttfamily\small\color{black!60}] at (3.55,7.22) {// v possiede il vec};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.8,6.22) {for i in 1..=5 \{};
+    \node[anchor=west, font=\ttfamily\small] at (1.2,5.22) {v.push(i);};
+    \node[anchor=west, font=\ttfamily\small] at (0.8,4.22) {\}};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.8,2.92) {println!(\("\){:?}\("\),v);};
+    \node[anchor=west, font=\ttfamily\small] at (0.5,1.62) {\}};
+}
+
+% ==================================================
+% CELLE GRANDI
+% ==================================================
+\newcommand{\BigCellPossesso}[4]{%
+    \draw[fill=#4, thick] (#1,#2) rectangle ++(0.9,0.8);
+    \node at (#1+0.45,#2+0.40) {#3};
+}
+
+\newcommand{\BigCellPossessoActive}[4]{%
+    \draw[fill=red!18, draw=red!75!black, line width=1.0pt] (#1,#2) rectangle ++(0.9,0.8);
+    \node[text=red!85!black] at (#1+0.45,#2+0.40) {#3};
+}
+
+% ==================================================
+% MEMORIA BASE (più piccola)
+% ==================================================
+\newcommand{\MemoryBaseVec}{%
+    \node[font=\Large] at (8.7,7.4) {Stack};
+    \node[font=\Large] at (8.7,4.1) {Heap};
+
+    \draw[fill=blue!65, thick] (9.5,7.0) rectangle (17.9,7.8);
+    \draw[fill=orange!80, thick] (9.5,3.7) rectangle (17.9,4.5);
+}
+
+% ==================================================
+% HEADER
+% ==================================================
+\newcommand{\VecHeaderNormal}{%
+    \node[font=\bfseries\Large] at (11.3,8.7) {v};
+    \node[font=\Large] at (11.3,8.25) {ptr, cap, len};
+}
+
+\newcommand{\VecHeaderActive}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (11.3,8.7) {v};
+    \node[font=\Large, text=red!85!black] at (11.3,8.25) {ptr, cap, len};
+}
+
+\newcommand{\IHeader}{%
+    \node[font=\bfseries\Large] at (15.4,8.7) {i};
+}
+
+% ==================================================
+% FRECCIA BIANCA
+% ==================================================
+\newcommand{\WhiteArrowVec}{%
+    \draw[fill=white, thick] (13.15,7.22) -- (13.60,7.22) -- (13.60,7.07) --
+    (14.05,7.40) -- (13.60,7.73) -- (13.60,7.58) -- (13.15,7.58) -- cycle;
+}
+
+% ==================================================
+% HEAP CONTENUTI
+% ==================================================
+\newcommand{\HeapCapFourEmpty}{%
+    \BigCellPossesso{10.6}{3.7}{}{orange!20}
+    \BigCellPossesso{11.5}{3.7}{}{orange!20}
+    \BigCellPossesso{12.4}{3.7}{}{orange!20}
+    \BigCellPossesso{13.3}{3.7}{}{orange!20}
+}
+
+\newcommand{\HeapCapFourOne}{%
+    \BigCellPossesso{10.6}{3.7}{1}{orange!20}
+    \BigCellPossesso{11.5}{3.7}{}{orange!20}
+    \BigCellPossesso{12.4}{3.7}{}{orange!20}
+    \BigCellPossesso{13.3}{3.7}{}{orange!20}
+}
+
+\newcommand{\HeapCapFourTwo}{%
+    \BigCellPossesso{10.6}{3.7}{1}{orange!20}
+    \BigCellPossesso{11.5}{3.7}{2}{orange!20}
+    \BigCellPossesso{12.4}{3.7}{}{orange!20}
+    \BigCellPossesso{13.3}{3.7}{}{orange!20}
+}
+
+\newcommand{\HeapCapFourThree}{%
+    \BigCellPossesso{10.6}{3.7}{1}{orange!20}
+    \BigCellPossesso{11.5}{3.7}{2}{orange!20}
+    \BigCellPossesso{12.4}{3.7}{3}{orange!20}
+    \BigCellPossesso{13.3}{3.7}{}{orange!20}
+}
+
+\newcommand{\HeapCapFourFull}{%
+    \BigCellPossesso{10.6}{3.7}{1}{orange!20}
+    \BigCellPossesso{11.5}{3.7}{2}{orange!20}
+    \BigCellPossesso{12.4}{3.7}{3}{orange!20}
+    \BigCellPossesso{13.3}{3.7}{4}{orange!20}
+}
+
+\newcommand{\HeapCapEightFive}{%
+    \BigCellPossesso{9.8}{3.7}{1}{orange!20}
+    \BigCellPossesso{10.7}{3.7}{2}{orange!20}
+    \BigCellPossesso{11.6}{3.7}{3}{orange!20}
+    \BigCellPossesso{12.5}{3.7}{4}{orange!20}
+    \BigCellPossesso{13.4}{3.7}{5}{orange!20}
+    \BigCellPossesso{14.3}{3.7}{}{orange!20}
+    \BigCellPossesso{15.2}{3.7}{}{orange!20}
+    \BigCellPossesso{16.1}{3.7}{}{orange!20}
+}
+
+\begin{center}
+    \begin{animateinline}[poster=first,controls,loop]{1}
+
+% FRAME 1
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{1}
+            \MemoryBaseVec
+            \node[font=\small] at (14.1,4.05) {heap non ancora allocato};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 2
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{2}
+            \MemoryBaseVec
+            \HeapCapFourEmpty
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{4}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{0}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+
+            \node[font=\small, align=center] at (14.6,2.0) {All'atto della creazione, viene acquisito\\
+            un blocco sullo heap di capacità 4.};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 3
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{3}
+            \MemoryBaseVec
+            \HeapCapFourEmpty
+
+            \BigCellPossesso{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossesso{10.4}{7.0}{4}{blue!20}
+            \BigCellPossesso{11.3}{7.0}{0}{blue!20}
+            \VecHeaderNormal
+            \WhiteArrowVec
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+
+            \node[font=\small] at (14.5,2.0) {v possiede il buffer allocato nello heap.};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 4
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{4}
+            \MemoryBaseVec
+            \HeapCapFourEmpty
+
+            \BigCellPossesso{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossesso{10.4}{7.0}{4}{blue!20}
+            \BigCellPossesso{11.3}{7.0}{0}{blue!20}
+            \VecHeaderNormal
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{}{blue!20}
+            \IHeader
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+
+            \node[font=\small] at (14.7,2.0) {inizia il ciclo \texttt{for i in 1..=5}};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 5
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{5}
+            \MemoryBaseVec
+            \HeapCapFourOne
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{4}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{1}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{1}{blue!20}
+            \IHeader
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 6
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{5}
+            \MemoryBaseVec
+            \HeapCapFourTwo
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{4}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{2}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{2}{blue!20}
+            \IHeader
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 7
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{5}
+            \MemoryBaseVec
+            \HeapCapFourThree
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{4}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{3}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{3}{blue!20}
+            \IHeader
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 8
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{5}
+            \MemoryBaseVec
+            \HeapCapFourFull
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{4}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{4}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{4}{blue!20}
+            \IHeader
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (11.05,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 9
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{5}
+            \MemoryBaseVec
+            \HeapCapEightFive
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{8}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{5}{blue!20}
+            \VecHeaderActive
+            \WhiteArrowVec
+
+            \BigCellPossessoActive{14.6}{7.0}{5}{blue!20}
+            \IHeader
+
+            \fill[red!75!black] (9.95,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (9.95,7.40) .. controls (9.95,5.8) and (12.1,5.0) .. (12.95,4.45);
+
+            \node[font=\small, align=center] at (14.9,2.0) {Se necessario, il blocco viene riallocato, per fare\\
+            spazio a un maggior numero di elementi.};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 10 - fine for, i deallocata
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{6}
+            \MemoryBaseVec
+            \HeapCapEightFive
+
+            \BigCellPossesso{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossesso{10.4}{7.0}{8}{blue!20}
+            \BigCellPossesso{11.3}{7.0}{5}{blue!20}
+            \VecHeaderNormal
+
+            \fill[red!75!black] (9.95,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (9.95,7.40) .. controls (9.95,5.8) and (12.1,5.0) .. (12.95,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 11 - println, i non c'è più
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{7}
+            \MemoryBaseVec
+            \HeapCapEightFive
+
+            \BigCellPossessoActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellPossessoActive{10.4}{7.0}{8}{blue!20}
+            \BigCellPossessoActive{11.3}{7.0}{5}{blue!20}
+            \VecHeaderActive
+
+            \fill[red!75!black] (9.95,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (9.95,7.40) .. controls (9.95,5.8) and (12.1,5.0) .. (12.95,4.45);
+
+            \node[font=\small] at (14.8,2.0) {stampa finale: \texttt{[1, 2, 3, 4, 5]}};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 12
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockVec{8}
+            \MemoryBaseVec
+            \node[font=\small] at (14.6,7.40) {frame di \texttt{main} rimosso};
+            \node[font=\small] at (14.6,4.0) {il \texttt{Vec} viene deallocato automaticamente};
+        \end{tikzpicture}
+
+    \end{animateinline}
+\end{center}
+
+\subsection{Movimento}\label{subsec:movimento}
+Quando una variabile viene inizializzata, prende possesso del relativo valore, se
+a una variabile (mutabile) è assegnato un nuovo valore, quello precedentemente
+posseduto viene rilasciato e la variabile diventa proprietaria del nuovo valore.
+
+Se una variabile viene assegnata a un'altra variabile oppure passata come argomento a una funzione, il suo contenuto
+viene \textbf{mosso} nella destinazione.La variabile originale cessa di possedere il valore il possesso passa alla variabile destinazione.
+(o al parametro della funzione invocata).
+La variabile originale resta allocata fino a quando non termina la suà visibilità(esce dallo scope in cui è stata definita).
+Eventuali accessi in lettura alla variabile originale (una volta mossa) portano a errori di compilazione.
+Eventuali accessi in scrittura alla variabile originale avranno successo e riattivano la variabile originale.
+La variabile destinazione conterrà una copia bit a bit del valore originale (ammesso che il compilatore non riesca a riusare
+i dati originali al loro posto).
+
+% ==================================================
+% BLOCCO CODICE
+% ==================================================
+\newcommand{\CodeBlockMove}[1]{%
+    \draw[fill=yellow!15, draw=black!55, thick] (0.3,0.0) rectangle (7.8,10.2);
+
+% evidenziazione riga corrente
+    \ifnum
+        #1=1 \draw[red!70!black, thick, rounded corners] (0.45,8.95) rectangle (7.35,9.42);
+    \fi
+    \ifnum
+        #1=2 \draw[red!70!black, thick, rounded corners] (0.45,7.65) rectangle (4.25,8.12);
+    \fi
+    \ifnum
+        #1=3 \draw[red!70!black, thick, rounded corners] (0.45,6.35) rectangle (3.15,6.82);
+    \fi
+    \ifnum
+        #1=4 \draw[red!70!black, thick, rounded corners] (0.45,5.05) rectangle (4.25,5.52);
+    \fi
+    \ifnum
+        #1=5 \draw[red!70!black, thick, rounded corners] (0.45,3.75) rectangle (3.95,4.22);
+    \fi
+
+% testo
+    \node[anchor=west, font=\ttfamily\small\color{brown!70!black}] at (0.5,9.18)
+        {let mut s1 = \("\)hello\("\).to\_string();};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,7.88)
+        {println!(\("\)s1: \{\}\("\), s1);};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,6.58)
+        {let s2 = s1;};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,5.28)
+        {println!(\("\)s2: \{\}\("\), s2);};
+
+    \node[anchor=west, font=\ttfamily\small\bfseries] at (0.5,3.98)
+        {//s1 non è più accessibile};
+}
+
+% ==================================================
+% CELLE GRANDI
+% ==================================================
+\newcommand{\BigCell}[4]{%
+    \draw[fill=#4, thick] (#1,#2) rectangle ++(0.9,0.8);
+    \node at (#1+0.45,#2+0.40) {#3};
+}
+
+\newcommand{\BigCellActive}[4]{%
+    \draw[fill=red!18, draw=red!75!black, line width=1.0pt] (#1,#2) rectangle ++(0.9,0.8);
+    \node[text=red!85!black] at (#1+0.45,#2+0.40) {#3};
+}
+
+% ==================================================
+% MEMORIA BASE
+% ==================================================
+\newcommand{\MemoryBaseMove}{%
+    \node[font=\Large] at (8.7,7.4) {Stack};
+    \node[font=\Large] at (8.7,4.1) {Heap};
+
+    \draw[fill=blue!65, thick] (9.5,7.0) rectangle (17.9,7.8);
+    \draw[fill=orange!80, thick] (9.5,3.7) rectangle (17.9,4.5);
+}
+
+% ==================================================
+% HEADER SOPRA LE VARIABILI
+% ==================================================
+\newcommand{\SOneHeaderNormal}{%
+    \node[font=\bfseries\Large] at (11.3,8.7) {s1};
+    \node[font=\Large] at (11.3,8.25) {ptr, len, cap};
+}
+
+\newcommand{\SOneHeaderActive}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (11.3,8.7) {s1};
+    \node[font=\Large, text=red!85!black] at (11.3,8.25) {ptr, len, cap};
+}
+
+\newcommand{\STwoHeaderNormal}{%
+    \node[font=\bfseries\Large] at (14.7,8.7) {s2};
+    \node[font=\Large] at (14.7,8.25) {ptr, len, cap};
+}
+
+\newcommand{\STwoHeaderActive}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (14.7,8.7) {s2};
+    \node[font=\Large, text=red!85!black] at (14.7,8.25) {ptr, len, cap};
+}
+
+% ==================================================
+% FRECCIA BIANCA
+% ==================================================
+\newcommand{\WhiteArrowMove}{%
+    \draw[fill=white, thick] (12.95,7.22) -- (13.40,7.22) -- (13.40,7.07) --
+    (13.85,7.40) -- (13.40,7.73) -- (13.40,7.58) -- (12.95,7.58) -- cycle;
+}
+
+% ==================================================
+% HEAP CONTENT "hello"
+% ==================================================
+\newcommand{\HeapHelloMove}{%
+    \BigCell{10.4}{3.7}{h}{orange!20}
+    \BigCell{11.3}{3.7}{e}{orange!20}
+    \BigCell{12.2}{3.7}{l}{orange!20}
+    \BigCell{13.1}{3.7}{l}{orange!20}
+    \BigCell{14.0}{3.7}{o}{orange!20}
+}
+
+\begin{center}
+    \begin{animateinline}[poster=first,controls,loop]{1}
+
+% ==================================================
+% FRAME 1 - creazione s1
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockMove{1}
+            \MemoryBaseMove
+            \HeapHelloMove
+
+            \BigCellActive{9.5}{7.0}{ptr}{blue!20}
+            \BigCellActive{10.4}{7.0}{5}{blue!20}
+            \BigCellActive{11.3}{7.0}{5}{blue!20}
+            \SOneHeaderActive
+            \WhiteArrowMove
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (10.85,4.45);
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 2 - println s1
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockMove{2}
+            \MemoryBaseMove
+            \HeapHelloMove
+
+            \BigCell{9.5}{7.0}{ptr}{blue!20}
+            \BigCell{10.4}{7.0}{5}{blue!20}
+            \BigCell{11.3}{7.0}{5}{blue!20}
+            \SOneHeaderNormal
+            \WhiteArrowMove
+
+            \fill[black!65] (9.95,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (9.95,7.40) .. controls (9.95,6.0) and (10.6,5.0) .. (10.85,4.45);
+
+            \node[font=\small] at (14.8,2.0) {stampa: \texttt{s1: hello}};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 3 - let s2 = s1 (move)
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockMove{3}
+            \MemoryBaseMove
+            \HeapHelloMove
+
+% s1 "svuotata"/non più accessibile
+            \BigCell{9.5}{7.0}{}{blue!20}
+            \BigCell{10.4}{7.0}{}{blue!20}
+            \BigCell{11.3}{7.0}{}{blue!20}
+            \node[font=\bfseries\Large, text=black!45] at (11.3,8.7) {s1};
+            \node[font=\Large, text=black!45] at (11.3,8.25) {moved};
+
+% s2 prende il possesso
+            \BigCellActive{14.0}{7.0}{ptr}{blue!20}
+            \BigCellActive{14.9}{7.0}{5}{blue!20}
+            \BigCellActive{15.8}{7.0}{5}{blue!20}
+            \STwoHeaderActive
+
+            \fill[red!75!black] (14.45,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (14.45,7.40) .. controls (14.45,6.0) and (13.4,5.0) .. (12.25,4.45);
+
+            \node[font=\small, align=center] at (12.7,2.0) {ownership spostata da \texttt{s1} a \texttt{s2}};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 4 - println s2
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockMove{4}
+            \MemoryBaseMove
+            \HeapHelloMove
+
+            \BigCell{9.5}{7.0}{}{blue!20}
+            \BigCell{10.4}{7.0}{}{blue!20}
+            \BigCell{11.3}{7.0}{}{blue!20}
+            \node[font=\bfseries\Large, text=black!45] at (11.3,8.7) {s1};
+            \node[font=\Large, text=black!45] at (11.3,8.25) {moved};
+
+            \BigCellActive{14.0}{7.0}{ptr}{blue!20}
+            \BigCellActive{14.9}{7.0}{5}{blue!20}
+            \BigCellActive{15.8}{7.0}{5}{blue!20}
+            \STwoHeaderActive
+
+            \fill[red!75!black] (14.45,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (14.45,7.40) .. controls (14.45,6.0) and (13.4,5.0) .. (12.25,4.45);
+
+            \node[font=\small] at (14.8,2.0) {stampa: \texttt{s2: hello}};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 5 - commento finale
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockMove{5}
+            \MemoryBaseMove
+            \HeapHelloMove
+
+            \BigCell{9.5}{7.0}{}{blue!20}
+            \BigCell{10.4}{7.0}{}{blue!20}
+            \BigCell{11.3}{7.0}{}{blue!20}
+            \node[font=\bfseries\Large, text=black!45] at (11.3,8.7) {s1};
+            \node[font=\Large, text=black!45] at (11.3,8.25) {moved};
+
+            \BigCell{14.0}{7.0}{ptr}{blue!20}
+            \BigCell{14.9}{7.0}{5}{blue!20}
+            \BigCell{15.8}{7.0}{5}{blue!20}
+            \STwoHeaderNormal
+
+            \fill[red!75!black] (14.45,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (14.45,7.40) .. controls (14.45,6.0) and (13.4,5.0) .. (12.25,4.45);
+
+            \node[font=\small, align=center] at (13.2,2.0) {\texttt{s1} non è più accessibile dopo il move};
+        \end{tikzpicture}
+
+    \end{animateinline}
+\end{center}
+
+Se proviamo ad accedere a s1 dopo averla mossa, ad esempio stampandola dopo s2 = s1 il compilatore ci darà errore perchè s1 non è più accessibile
+dato che è stata mossa in s2.
+
+\begin{rustbox}[Esempio Movimento]
+    let mut s1 = \("\)hello\("\).to\_string();
+    println!(\("\)s1: {}\("\), s1); // s1: hello
+
+    let s2 = s1;
+    println!(\("\)s2: {}\("\), s2); // s2: hello, in s1 c'è la stessa cosa:
+    // ma NON è più accessibile
+
+    // s1 = \("\)world\("\).to\_string(); // de-commentando questa riga, s1 torna
+    // a possedere un valore
+
+    // println!(\("\)s1.to\_uppercase(): {}\("\), s1.to\_uppercase());
+    // NON possibile senza de-commentare
+    // la riga precedente
+\end{rustbox}
+
+Se scommentiamo l'ultima riga il compilatore darebbe errore , e ci dà un errore di questo tipo:
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/error_move} % Ridimensiona
+    \caption{Errore dovuto al movimento}\label{fig:figure2}
+\end{figure}
+
+\subsection{Copia}\label{subsec:copia}
+Alcuni tipi , tra cui quelli numerici , sono definiti \textbf{copiabili} , ovvero implementano il tratto \textbf{Copy}.Questo significa che il valore non viene mosso in una variabile ma
+copiato , quindi la variabile originale resta ancora accessibile.Se facciamo \textbf{let a = 10; lat b = a;} in questo caso anche dopo averla assegnata a \textbf{b} ,
+\textbf{a} resta accessibile.Lo stesso vale nel caso in cui passiamo questi valori a delle funzioni.
+Quindi i tipi che implementano il tratto \textbf{Copy} sono copiabili e sono:
+\begin{itemize}
+    \item interi: i8 , i16 , i32\ldots
+    \item interi senza segno: u8 , u16 , u32\ldots
+    \item float: f32 , f64
+    \item booleani: bool
+    \item caratteri: char
+    \item Tuple , ma solo se tutti i suoi componenti sono copiabili , let t = (1, true , \('\)a\('\));
+    \item Array , solo se il tipo è copiabile ovvero , array [T; N] è Copy se T è Copy
+    \item I riferimenti immutabili \&T, e.g let x = 5; let r1 = \&x; let r2 = r1; qui r1 viene copiato in r2
+    \item Strut ed Enum, ma solo se i loro campi sono copiabili , e.g
+
+    struct Point {
+        x: i32,
+        y: i32,
+    }
+
+    Questa è copiabile.
+\end{itemize}
+
+Invece non sono copiabili questi tipi:
+\begin{itemize}
+    \item String
+    \item Vec<T>
+    \item Box<T>
+    \item Rc<T>
+    \item Arc<T>
+    \item Riferimenti mutabili \textbf{\&mut T}
+    \item Struct ed Enum che contengono campi non copiabili
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.7}
+    \begin{tabular}{p{0.40\textwidth} p{0.42\textwidth}}
+        \textbf{Tipo}                                                          & \textbf{È \texttt{Copy}?} \\
+        \hline
+        \texttt{i32}, \texttt{u64}, \texttt{usize}, \texttt{f32}, \texttt{f64} & Sì                        \\
+        \texttt{bool}, \texttt{char}                                           & Sì                        \\
+        \texttt{\&T} (riferimento immutabile)                                  & Sì                        \\
+        tuple di tipi \texttt{Copy}                                            & Sì                        \\
+        array di tipi \texttt{Copy}                                            & Sì                        \\
+        \texttt{String}                                                        & No                        \\
+        \texttt{Vec<T>}                                                        & No                        \\
+        \texttt{Box<T>}                                                        & No                        \\
+        \texttt{Rc<T>}, \texttt{Arc<T>}                                        & No                        \\
+        \texttt{\&mut T} (riferimento mutabile)                                & No                        \\
+        struct con soli campi \texttt{Copy} e dichiarata \texttt{Copy}         & Sì                        \\
+        struct con almeno un campo non \texttt{Copy}                           & No                        \\
+    \end{tabular}\label{tab:table3}
+\end{table}
+
+\nota{Di solito un tipo è Copy se ha:
+    \begin{itemize}
+        \item ha dimensione fissa
+        \item non possiede memoria heap
+        \item non richiede logica speciale di distruzione (Drop)
+    \end{itemize}
+}
+\begin{rustbox}[Esempio Copy]
+    let x = 5;
+    let y = x;
+
+    println!(\("\){}\("\), x); // OK
+    println!(\("\){}\("\), y); // OK
+\end{rustbox}
+
+\begin{rustbox}[Esempio Non Copy]
+    let s1 = String::from(\("\)ciao\("\));
+    let s2 = s1;
+
+    // println!(\("\){}\("\), s1); // ERRORE
+    println!(\("\){}\("\), s2);
+\end{rustbox}
+
+Dal punto di vista del codice generato, non cambia nulla tra copia e movimento, l’istruzione di assegnazione o il passaggio come argomento comporta la duplicazione (bit a
+bit) del valore originale.Semplicemente in caso di copia, il borrow checker non impedisce l'ulteriore accesso in lettura al dato originale.
+
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/copy_move_stack_heap} % Ridimensiona
+    \caption{Copia e Movimento Con stack e heap}\label{fig:figure3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/copy_and_move} % Ridimensiona
+    \caption{Copia e Movimento}\label{fig:figure4}
+\end{figure}
+
+\subsection{Clone}\label{subsec:clone}
+
+A volte ci troviamo nel caso in cui non vogliamo assegnare cedendo il possesso ma vogliamo avere una copia dei dati.
+È possibile farlo con i tipi che implementano il tratto \textbf{Clone}.I tipi che implementano questo tratto possono essere duplicati usando il metodo
+\textbf{.clone()}.Ma siamo noi programmatori a dover usare questo metodo in modo esplicito.Mentre l'implementazione
+di copia e movimento, invece, è sotto il controllo esclusivo del compilatore ed è basata sull'invocazione della funzione memcpy(\ldots)
+
+A differenza della copia e del movimento, la clonazione comporta una copia in profondità dei valori e quindi è più costosa.
+
+Affinché un tipo possa implementare il tratto \textbf{Copy}, occorre anche che implementi il tratto \textbf{Clone}.Tuttavia non occorre che le due implementazioni coincidono.
+Di soliti coincidono le due implementazioni , ma non per forza devono esserlo.
+
+\attenzione{In pratica se un tipo implementa il tratto \textbf{Copy} deve anche implementare il tratto \textbf{Clone}, ma non vale il viceversa.}
+
+% ==================================================
+% BLOCCO CODICE
+% ==================================================
+\newcommand{\CodeBlockCloneAnim}[1]{%
+    \draw[fill=yellow!15, draw=black!55, thick] (0.3,0.0) rectangle (8.0,10.2);
+
+    \ifnum
+        #1=1 \draw[red!70!black, thick, rounded corners] (0.45,8.95) rectangle (6.10,9.42);
+    \fi
+    \ifnum
+        #1=2 \draw[red!70!black, thick, rounded corners] (0.45,7.40) rectangle (4.65,7.87);
+    \fi
+    \ifnum
+        #1=3 \draw[red!70!black, thick, rounded corners] (0.45,5.85) rectangle (2.95,6.32);
+    \fi
+    \ifnum
+        #1=4 \draw[red!70!black, thick, rounded corners] (0.45,4.30) rectangle (5.35,4.77);
+    \fi
+    \ifnum
+        #1=5 \draw[red!70!black, thick, rounded corners] (0.45,2.75) rectangle (5.15,3.22);
+    \fi
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,9.18)
+        {let mut s1 = \("\)hi\("\).to\_string();};
+
+    \node[anchor=west, font=\ttfamily\small\color{brown!70!black}] at (0.5,7.63)
+        {let s2 = s1.clone();};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,6.08)
+        {s1.push('!');};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,4.53)
+        {println!(\("\)s1: \{\}\("\), s1); // hi!};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,2.98)
+        {println!(\("\)s2: \{\}\("\), s2); // hi};
+}
+
+% ==================================================
+% CELLE GRANDI
+% ==================================================
+\newcommand{\BigCellCloneAnim}[4]{%
+    \draw[fill=#4, thick] (#1,#2) rectangle ++(0.9,0.8);
+    \node at (#1+0.45,#2+0.40) {#3};
+}
+
+\newcommand{\BigCellActiveCloneAnim}[4]{%
+    \draw[fill=red!18, draw=red!75!black, line width=1.0pt] (#1,#2) rectangle ++(0.9,0.8);
+    \node[text=red!85!black] at (#1+0.45,#2+0.40) {#3};
+}
+
+% ==================================================
+% MEMORIA BASE
+% ==================================================
+\newcommand{\MemoryBaseCloneAnim}{%
+    \node[font=\Large] at (8.8,7.4) {Stack};
+    \node[font=\Large] at (8.8,4.0) {Heap};
+
+    \draw[fill=blue!65, thick] (9.6,7.0) rectangle (18.1,7.8);
+    \draw[fill=orange!80, thick] (9.6,3.5) rectangle (18.1,4.3);
+}
+
+% ==================================================
+% HEADER VARIABILI
+% ==================================================
+\newcommand{\SOneHeaderNormalCloneAnim}{%
+    \node[font=\bfseries\Large] at (10.9,8.7) {s1};
+    \node[font=\Large] at (10.9,8.25) {ptr, len, cap};
+}
+
+\newcommand{\SOneHeaderActiveCloneAnim}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (10.9,8.7) {s1};
+    \node[font=\Large, text=red!85!black] at (10.9,8.25) {ptr, len, cap};
+}
+
+\newcommand{\STwoHeaderNormalCloneAnim}{%
+    \node[font=\bfseries\Large] at (14.5,8.7) {s2};
+    \node[font=\Large] at (14.5,8.25) {ptr, len, cap};
+}
+
+\newcommand{\STwoHeaderActiveCloneAnim}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (14.5,8.7) {s2};
+    \node[font=\Large, text=red!85!black] at (14.5,8.25) {ptr, len, cap};
+}
+
+% ==================================================
+% FRECCIA BIANCA
+% ==================================================
+\newcommand{\WhiteArrowCloneAnim}{%
+    \draw[fill=white, thick] (15.95,7.22) -- (16.40,7.22) -- (16.40,7.07) --
+    (16.85,7.40) -- (16.40,7.73) -- (16.40,7.58) -- (15.95,7.58) -- cycle;
+}
+
+% ==================================================
+% HEAP CONTENT
+% ==================================================
+\newcommand{\HeapHiOneCloneAnim}{%
+    \BigCellCloneAnim{10.5}{3.5}{h}{orange!20}
+    \BigCellCloneAnim{11.4}{3.5}{i}{orange!20}
+}
+
+\newcommand{\HeapHiTwoCloneAnim}{%
+    \BigCellCloneAnim{10.5}{3.5}{h}{orange!20}
+    \BigCellCloneAnim{11.4}{3.5}{i}{orange!20}
+    \BigCellCloneAnim{13.2}{3.5}{h}{orange!20}
+    \BigCellCloneAnim{14.1}{3.5}{i}{orange!20}
+}
+
+\newcommand{\HeapHiBangAndHiCloneAnim}{%
+    \BigCellCloneAnim{10.1}{3.5}{h}{orange!20}
+    \BigCellCloneAnim{11.0}{3.5}{i}{orange!20}
+    \BigCellCloneAnim{11.9}{3.5}{!}{orange!20}
+    \BigCellCloneAnim{13.8}{3.5}{h}{orange!20}
+    \BigCellCloneAnim{14.7}{3.5}{i}{orange!20}
+}
+
+\begin{center}
+    \begin{animateinline}[poster=first,controls,loop]{1}
+
+% FRAME 1 - creazione s1
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockCloneAnim{1}
+            \MemoryBaseCloneAnim
+            \HeapHiOneCloneAnim
+
+            \BigCellActiveCloneAnim{9.6}{7.0}{ptr}{blue!20}
+            \BigCellActiveCloneAnim{10.5}{7.0}{2}{blue!20}
+            \BigCellActiveCloneAnim{11.4}{7.0}{2}{blue!20}
+            \SOneHeaderActiveCloneAnim
+            \WhiteArrowCloneAnim
+
+            \fill[black!65] (10.05,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (10.05,7.40) .. controls (10.05,6.0) and (10.55,5.0) .. (10.95,4.25);
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 2 - clone
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockCloneAnim{2}
+            \MemoryBaseCloneAnim
+            \HeapHiTwoCloneAnim
+
+            \BigCellCloneAnim{9.6}{7.0}{ptr}{blue!20}
+            \BigCellCloneAnim{10.5}{7.0}{2}{blue!20}
+            \BigCellCloneAnim{11.4}{7.0}{2}{blue!20}
+            \SOneHeaderNormalCloneAnim
+
+            \BigCellActiveCloneAnim{13.2}{7.0}{ptr}{blue!20}
+            \BigCellActiveCloneAnim{14.1}{7.0}{2}{blue!20}
+            \BigCellActiveCloneAnim{15.0}{7.0}{2}{blue!20}
+            \STwoHeaderActiveCloneAnim
+            \WhiteArrowCloneAnim
+
+            \fill[black!65] (10.05,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (10.05,7.40) .. controls (10.05,6.0) and (10.55,5.0) .. (10.95,4.25);
+
+            \fill[black!65] (13.65,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (13.65,7.40) .. controls (13.65,6.0) and (13.95,5.0) .. (14.55,4.25);
+
+            \node[font=\small, align=center] at (14.4,2.0) {\texttt{clone()} crea una nuova \texttt{String}\\
+            con un nuovo buffer nello heap.};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 3 - s1.push('!')
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockCloneAnim{3}
+            \MemoryBaseCloneAnim
+            \HeapHiBangAndHiCloneAnim
+
+            \BigCellActiveCloneAnim{9.6}{7.0}{ptr}{blue!20}
+            \BigCellActiveCloneAnim{10.5}{7.0}{3}{blue!20}
+            \BigCellActiveCloneAnim{11.4}{7.0}{4}{blue!20}
+            \SOneHeaderActiveCloneAnim
+
+            \BigCellCloneAnim{13.2}{7.0}{ptr}{blue!20}
+            \BigCellCloneAnim{14.1}{7.0}{2}{blue!20}
+            \BigCellCloneAnim{15.0}{7.0}{2}{blue!20}
+            \STwoHeaderNormalCloneAnim
+            \WhiteArrowCloneAnim
+
+            \fill[red!75!black] (10.05,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (10.05,7.40) .. controls (10.05,6.0) and (10.75,5.0) .. (11.20,4.25);
+
+            \fill[black!65] (13.65,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (13.65,7.40) .. controls (13.65,6.0) and (13.95,5.0) .. (15.00,4.25);
+
+            \node[font=\small, align=center] at (14.4,2.0) {\texttt{s1} cambia, ma \texttt{s2} resta indipendente.};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 4 - println s1
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockCloneAnim{4}
+            \MemoryBaseCloneAnim
+            \HeapHiBangAndHiCloneAnim
+
+            \BigCellActiveCloneAnim{9.6}{7.0}{ptr}{blue!20}
+            \BigCellActiveCloneAnim{10.5}{7.0}{3}{blue!20}
+            \BigCellActiveCloneAnim{11.4}{7.0}{4}{blue!20}
+            \SOneHeaderActiveCloneAnim
+
+            \BigCellCloneAnim{13.2}{7.0}{ptr}{blue!20}
+            \BigCellCloneAnim{14.1}{7.0}{2}{blue!20}
+            \BigCellCloneAnim{15.0}{7.0}{2}{blue!20}
+            \STwoHeaderNormalCloneAnim
+            \WhiteArrowCloneAnim
+
+            \fill[red!75!black] (10.05,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (10.05,7.40) .. controls (10.05,6.0) and (10.75,5.0) .. (11.20,4.25);
+
+            \fill[black!65] (13.65,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (13.65,7.40) .. controls (13.65,6.0) and (13.95,5.0) .. (15.00,4.25);
+
+            \node[font=\small] at (14.6,2.0) {stampa: \texttt{s1: hi!}};
+        \end{tikzpicture}
+        \newframe
+
+% FRAME 5 - println s2
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (18.4,10.3);
+            \CodeBlockCloneAnim{5}
+            \MemoryBaseCloneAnim
+            \HeapHiBangAndHiCloneAnim
+
+            \BigCellCloneAnim{9.6}{7.0}{ptr}{blue!20}
+            \BigCellCloneAnim{10.5}{7.0}{3}{blue!20}
+            \BigCellCloneAnim{11.4}{7.0}{4}{blue!20}
+            \SOneHeaderNormalCloneAnim
+
+            \BigCellActiveCloneAnim{13.2}{7.0}{ptr}{blue!20}
+            \BigCellActiveCloneAnim{14.1}{7.0}{2}{blue!20}
+            \BigCellActiveCloneAnim{15.0}{7.0}{2}{blue!20}
+            \STwoHeaderActiveCloneAnim
+            \WhiteArrowCloneAnim
+
+            \fill[black!65] (10.05,7.40) circle (0.07);
+            \draw[black!65, thick, ->] (10.05,7.40) .. controls (10.05,6.0) and (10.75,5.0) .. (11.20,4.25);
+
+            \fill[red!75!black] (13.65,7.40) circle (0.07);
+            \draw[red!75!black, thick, ->] (13.65,7.40) .. controls (13.65,6.0) and (13.95,5.0) .. (15.00,4.25);
+
+            \node[font=\small] at (14.6,2.0) {stampa: \texttt{s2: hi}};
+        \end{tikzpicture}
+
+    \end{animateinline}
+\end{center}
+
+\subsection{Box<T>}\label{subsec:box<t>}
+
+Una variabile locale è sempre allocata sullo stack.Questo comporta dei problemi quali:
+\begin{itemize}
+    \item Sullo stack posso mettere solo cose la cui dimensione è nota a priori, nel caso in cui la dimensione non è nota non posso tenerla sullo stack.
+    \item In alcuni casi vogliamo prolungare il tempo di vita del valore oltre il blocco sintattico in cui è definito.Noi sappiamo che una volta che il valore esce dal suo blocco
+    sintattico il valore viene tolto dallo stack.
+    \item L'ultimo problema è quando vogliamo delle variabili molto grandi, ovvero che siano maggiori della dimensione dello stack.
+\end{itemize}
+
+In questi casi il valore deve essere allocato sullo Heap.Per farlo possiamo usare il tipo \textbf{Box<T>}.
+È un tipo generico che ha un puntatore allo heap dentro cui c'è il mio dato.Il dato è accessibile solo tramite puntatore.
+Box ha il possesso del dato.
+
+Si alloca un valore di tipo \textbf{Box} con il costrutto \textbf{let b = Box::new(v)} dove \textbf{v} è un qualsiasi valore.
+
+Con questo stiamo dicendo che la variabile b che conterrà un puntatore a un blocco allocato sullo heap che a sua volta contiene il valore v.
+
+Si accede al valore contenuto nel blocco con l'espressione \textbf{*b}.Se la variabile \textbf{b} è definita come mutabile, è possibile modificare il contenuto a
+cui si punta con l’espressione *b= \ldots;
+
+Quando l’esecuzione del programma raggiungerà la fine del blocco di codice in cui la variabile \textbf{b}
+è stata definita (fine del sua visibilità sintattica), il blocco sarà rilasciato.A meno che il contenuto di \textbf{b}
+(il puntatore al blocco) sia stato mosso in un’altra variabile.
+
+% ==================================================
+% BLOCCO CODICE
+% ==================================================
+\newcommand{\CodeBlockBoxAnim}[1]{%
+    \draw[fill=yellow!15, draw=black!55, thick] (0.3,0.0) rectangle (8.2,10.2);
+
+    \ifnum
+        #1=1 \draw[red!70!black, thick, rounded corners] (0.45,8.95) rectangle (3.05,9.42);
+    \fi
+    \ifnum
+        #1=2 \draw[red!70!black, thick, rounded corners] (0.75,8.00) rectangle (2.55,8.47);
+    \fi
+    \ifnum
+        #1=3 \draw[red!70!black, thick, rounded corners] (0.75,7.05) rectangle (7.60,7.55);
+    \fi
+    \ifnum
+        #1=4 \draw[red!70!black, thick, rounded corners] (0.75,5.45) rectangle (2.85,5.92);
+    \fi
+    \ifnum
+        #1=5 \draw[red!70!black, thick, rounded corners] (0.75,3.65) rectangle (5.25,4.12);
+    \fi
+    \ifnum
+        #1=6 \draw[red!70!black, thick, rounded corners] (0.75,2.85) rectangle (4.65,3.32);
+    \fi
+    \ifnum
+        #1=7 \draw[red!70!black, thick, rounded corners] (0.45,1.65) rectangle (0.90,2.12);
+    \fi
+
+    \node[anchor=west, font=\ttfamily\small] at (0.5,9.18) {fn useBox() \{};
+    \node[anchor=west, font=\ttfamily\small] at (0.9,8.23) {let i = 4;};
+    \node[anchor=west, font=\ttfamily\small\color{brown!70!black}] at (0.9,7.30) {let mut b = Box::new((5,2));};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.9,5.70) {(*b).1 = 7;};
+
+    \node[anchor=west, font=\ttfamily\small] at (0.9,3.90) {println!(\("\){:?}\("\), *b); // (5,7)};
+    \node[anchor=west, font=\ttfamily\small] at (0.9,3.10) {println!(\("\){:?}\("\), b); // (5,7)};
+    \node[anchor=west, font=\ttfamily\small] at (0.5,1.88) {\}};
+}
+
+% ==================================================
+% CELLE GRANDI
+% ==================================================
+\newcommand{\BigCellBoxAnim}[4]{%
+    \draw[fill=#4, thick] (#1,#2) rectangle ++(0.9,0.8);
+    \node at (#1+0.45,#2+0.40) {#3};
+}
+
+\newcommand{\BigCellActiveBoxAnim}[4]{%
+    \draw[fill=red!18, draw=red!75!black, line width=1.0pt] (#1,#2) rectangle ++(0.9,0.8);
+    \node[text=red!85!black] at (#1+0.45,#2+0.40) {#3};
+}
+
+% ==================================================
+% MEMORIA BASE
+% ==================================================
+\newcommand{\MemoryBaseBoxAnim}{%
+    \node[font=\Large] at (8.9,7.4) {Stack};
+    \node[font=\Large] at (8.9,4.0) {Heap};
+
+    \draw[fill=blue!65, thick] (9.8,7.0) rectangle (18.7,7.8);
+    \draw[fill=orange!80, thick] (9.8,3.5) rectangle (18.7,4.3);
+}
+
+% ==================================================
+% HEADER VARIABILI
+% ==================================================
+\newcommand{\IHeaderBoxAnim}{%
+    \node[font=\bfseries\Large] at (10.7,8.7) {i};
+}
+
+\newcommand{\BHeaderNormalBoxAnim}{%
+    \node[font=\bfseries\Large] at (12.7,8.7) {b};
+}
+
+\newcommand{\BHeaderActiveBoxAnim}{%
+    \node[font=\bfseries\Large, text=red!85!black] at (12.7,8.7) {b};
+}
+
+% ==================================================
+% FRECCIA BIANCA
+% ==================================================
+\newcommand{\WhiteArrowBoxAnim}{%
+    \draw[fill=white, thick] (13.95,7.22) -- (14.40,7.22) -- (14.40,7.07) --
+    (14.85,7.40) -- (14.40,7.73) -- (14.40,7.58) -- (13.95,7.58) -- cycle;
+}
+
+% ==================================================
+% HEAP CONTENT
+% ==================================================
+\newcommand{\HeapTupleInitBoxAnim}{%
+    \BigCellActiveBoxAnim{11.2}{3.5}{5}{orange!20}
+    \BigCellActiveBoxAnim{12.1}{3.5}{2}{orange!20}
+}
+
+\newcommand{\HeapTupleUpdatedBoxAnim}{%
+    \BigCellActiveBoxAnim{11.2}{3.5}{5}{orange!20}
+    \BigCellActiveBoxAnim{12.1}{3.5}{7}{orange!20}
+}
+
+\begin{center}
+    \begin{animateinline}[poster=first,controls,loop]{1}
+
+% ==================================================
+% FRAME 1 - ingresso funzione
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{1}
+            \MemoryBaseBoxAnim
+            \node[font=\small] at (14.3,4.0) {heap non ancora allocato};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 2 - let i = 4;
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{2}
+            \MemoryBaseBoxAnim
+
+            \BigCellActiveBoxAnim{9.8}{7.0}{4}{blue!20}
+            \IHeaderBoxAnim
+
+            \node[font=\small] at (14.3,4.0) {heap non ancora allocato};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 3 - Box::new((5,2))
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{3}
+            \MemoryBaseBoxAnim
+            \HeapTupleInitBoxAnim
+
+            \BigCellBoxAnim{9.8}{7.0}{4}{blue!20}
+            \IHeaderBoxAnim
+
+            \BigCellActiveBoxAnim{11.6}{7.0}{ptr}{blue!20}
+            \BHeaderActiveBoxAnim
+            \WhiteArrowBoxAnim
+
+            \fill[red!75!black] (12.05,7.40) circle (0.08);
+            \draw[red!75!black, thick, ->] (12.05,7.40) -- (12.05,5.9) -- (12.05,5.25) -- (12.05,4.35);
+
+            \node[font=\small, align=center] at (14.9,2.0) {\texttt{Box} alloca la tupla nello heap\\
+            e memorizza il puntatore nello stack.};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 4 - (*b).1 = 7;
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{4}
+            \MemoryBaseBoxAnim
+            \HeapTupleUpdatedBoxAnim
+
+            \BigCellBoxAnim{9.8}{7.0}{4}{blue!20}
+            \IHeaderBoxAnim
+
+            \BigCellActiveBoxAnim{11.6}{7.0}{ptr}{blue!20}
+            \BHeaderActiveBoxAnim
+            \WhiteArrowBoxAnim
+
+            \fill[red!75!black] (12.05,7.40) circle (0.08);
+            \draw[red!75!black, thick, ->] (12.05,7.40) -- (12.05,5.9) -- (12.05,5.25) -- (12.05,4.35);
+
+            \node[font=\small, align=center] at (15.0,2.0) {Dereferenziando \texttt{b}, si accede alla tupla\\
+            e si modifica il secondo campo: \texttt{2 -> 7}.};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 5 - println!("{}", *b)
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{5}
+            \MemoryBaseBoxAnim
+            \HeapTupleUpdatedBoxAnim
+
+            \BigCellBoxAnim{9.8}{7.0}{4}{blue!20}
+            \IHeaderBoxAnim
+
+            \BigCellBoxAnim{11.6}{7.0}{ptr}{blue!20}
+            \BHeaderNormalBoxAnim
+            \WhiteArrowBoxAnim
+
+            \fill[red!75!black] (12.05,7.40) circle (0.08);
+            \draw[red!75!black, thick, ->] (12.05,7.40) -- (12.05,5.9) -- (12.05,5.25) -- (12.05,4.35);
+
+            \node[font=\small] at (15.0,2.0) {stampa di \texttt{*b}: \texttt{(5,7)}};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 6 - println!("{}", b)
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{6}
+            \MemoryBaseBoxAnim
+            \HeapTupleUpdatedBoxAnim
+
+            \BigCellBoxAnim{9.8}{7.0}{4}{blue!20}
+            \IHeaderBoxAnim
+
+            \BigCellActiveBoxAnim{11.6}{7.0}{ptr}{blue!20}
+            \BHeaderActiveBoxAnim
+            \WhiteArrowBoxAnim
+
+            \fill[red!75!black] (12.05,7.40) circle (0.08);
+            \draw[red!75!black, thick, ->] (12.05,7.40) -- (12.05,5.9) -- (12.05,5.25) -- (12.05,4.35);
+
+            \node[font=\small] at (15.0,2.0) {stampa di \texttt{b}: \texttt{(5,7)}};
+        \end{tikzpicture}
+        \newframe
+
+% ==================================================
+% FRAME 7 - fine funzione
+% ==================================================
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            \path[use as bounding box] (0,0) rectangle (19.0,10.3);
+            \CodeBlockBoxAnim{7}
+            \MemoryBaseBoxAnim
+
+            \node[font=\small] at (14.8,7.4) {frame di \texttt{useBox} rimosso};
+            \node[font=\small] at (14.8,4.0) {la \texttt{Box} viene deallocata automaticamente};
+        \end{tikzpicture}
+
+    \end{animateinline}
+\end{center}
+
+L'operatore \textbf{*} serve in modo specifico solo se non accedo al contenuto tramite punto.Nell'esempio non accediamo tramite punto ma in realtà si perchè
+\textbf{println!} è una macro che quando viene espansa per poter stampare \textbf{b} in quel modo fa \textbf{b..debug()} perchè lo stiamo stampando con
+\textbf{{:?}} e di conseguenza il punto c'è.Quando Rust trova qualcosa punto(.) qualcos'altro se questo qualcosa è un puntatore lo dereferenzia da solo.
+In C c'è la differenza tra \textbf{.} e \textbf{->}.Se eravamo in C nell'esempio dovevamo fare \textbf{b->nome\_campo} invece che \textbf{*b}.
+
+\begin{figure}[H]
+    \centering
+    \animategraphics[
+        loop,          % ripete all'infinito
+        controls,      % (opzionale) mostra i controlli play/pause
+        width=0.9\textwidth
+    ]{2}{C:/Users/simon/Desktop/Appunti_Rust/img/Box_anim/img_}{0}{6}
+    \caption{String}\label{fig:figure5}
+\end{figure}
+
+\subsection{Riferimenti}\label{subsec:riferimenti}
+
+\paragraph*{Riferimenti non mutabili}
+
+Un riferimento è un puntatore in sola lettura a un blocco di memoria posseduto da un’altra variabile.Permette
+di accedere a un valore senza trasferirne la proprietà è un prestito temporaneo.Quando il riferimento termina non succede nulla perchè il possesso resta sempre alla variabile
+originale perchè non abbiamo spostato il possesso ma solo prestato.
+Il riferimento può esistere solo mentre esiste la variabile che possiede il dato a
+cui punta.Non serve usare l'operatore \textbf{*}, quando si accede al valore tramite l’operatore \textbf{.}.
+\begin{rustbox}[Esempio Puntatori]
+    let point = (1.0 , 0.0); //point possiede il valore
+
+    let reference = \&point; //reference puo accedere al valore in lettura finche ESISTE
+    //point NON puo essere modificato finche ESISTE reference
+
+    println!(\("\)({}, {})\("\), reference.0,reference.1);
+
+    point = (2.0, 3.0);//tentativi di accesso a reference oltre questa linea generano errore
+\end{rustbox}
+
+Un riferimento prende a prestito(borrows) l’indirizzo di memoria in cui esiste il valore.
+Fino a che il riferimento è accessibile, non è possibile modificare il valore, né tramite il riferimento (che ha accesso in sola lettura), né tramite la
+variabile che possiede il valore.
+E’ possibile creare ulteriori riferimenti a partire dal dato originale o da altri
+riferimenti a esso.I riferimenti sono copiabili:viene duplicato solo il puntatore, non il dato.
+Il compilatore (attraverso il borrow checker) garantisce che un riferimento punti SEMPRE a un dato valido.
+Finché esiste almeno un riferimento, il dato originale non potrà essere né modificato né distrutto.
+Di prestiti ne possiamo fare più di uno.Finché esiste almeno un riferimento la variabile originale non può essere modificata.
+
+\paragraph*{Riferimenti mutabili}
+\begin{itemize}
+    \item A partire da una variabile che possiede un valore, è possibile estrarre \textbf{un solo riferimento mutabile per volta}.
+    \item Si crea un riferimento mutabile con la sintassi:
+\end{itemize}
+
+\begin{rustboxsimple}
+    let r = \&mut v;
+\end{rustboxsimple}
+
+\begin{itemize}
+    \item Mentre esiste un riferimento mutabile:
+    \begin{itemize}
+        \item Non possono esistere riferimenti semplici (in sola lettura);
+        \item Non è possibile modificare né muovere la variabile che possiede il valore.
+    \end{itemize}
+    \item È possibile creare un riferimento mutabile solo se la variabile che possiede il dato è dichiarata \textbf{mutabile} a sua volta.
+\end{itemize}
+
+\attenzione{Il principio è uno solo può cambiare le cose}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Riferimenti_mut_enonmut} % Ridimensiona
+    \caption{Differenza tra riferimenti mutabili e non}\label{fig:figure6}
+\end{figure}
+
+Qui nella figura la variabile \textbf{m} possiamo continuarla a passare ad altri sempre tramite riferimento semplice però , perchè può esistere solo un riferimento mutabile
+per volta.
+
+Abbiamo visto 3 tipi di puntatori diversi e sono:
+\begin{itemize}
+    \item Box possiede il dato
+    \item \& prende il prestito in sola lettura il dato
+    \item \&mut prende il prestito in lettura e scrittura il dato
+\end{itemize}
+
+\paragraph*{Disposizione in memoria}
+
+I riferimenti sono implementati diversamente in base al tipo puntato.
+
+\begin{itemize}
+    \item \textbf{Puntatori semplici}, se il compilatore conosce la dimensione del dato puntato.
+    \item \textbf{Puntatore + dimensione} (\emph{fat pointer}), se la dimensione del dato è nota solo in fase di esecuzione.
+    \item \textbf{Puntatore doppio}, se il tipo di dato puntato è noto solo per l'insieme di tratti che implementa.
+\end{itemize}
+
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \begin{tabular}{p{0.28\textwidth} p{0.28\textwidth} p{0.30\textwidth}}
+        \textbf{Riferimento} & \textbf{Rappresentazione} & \textbf{Motivo}                                           \\
+        \hline
+        \texttt{\&i32}       & puntatore semplice        & la dimensione di \texttt{i32} è nota a compile-time       \\
+        \texttt{\&[i32]}     & puntatore + dimensione    & la lunghezza dello slice è nota solo a run-time           \\
+        \texttt{\&str}       & puntatore + dimensione    & una string slice ha lunghezza nota solo a run-time        \\
+        \texttt{\&dyn Trait} & puntatore doppio          & il tipo concreto è noto solo tramite i trait implementati \\
+    \end{tabular}\label{tab:table4}
+\end{table}
+
+Nel caso di \texttt{\&[i32]} e \texttt{\&str}, il riferimento contiene sia un indirizzo sia una lunghezza.Stessa cosa in pratica.
+Nel caso di \texttt{\&dyn Trait}, il riferimento contiene un puntatore al dato e un puntatore a una tabella di metodi associata al trait, detta \textbf{VTable}.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/disposizione_in_memoria}
+    \caption{Disposizione in memoria}\label{fig:figure7}
+\end{figure}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Vtable}
+    \caption{Disposizione in memoria con VTable}\label{fig:figure8}
+\end{figure}
+
+Qui sono due puntatori, invece nel fat pointer abbiamo un puntatore e un campo che contiene il numero di elementi a cui punta(ma quello è
+un intero non un puntatore).
+Nella VTable ci sono i dettagli o le funzioni che quel tratto implementa.È una tabella con varie entry al cui interno ogni cella ha un puntatore
+alle funzioni associate al tratto a cui punta.
+A livello di dimensione sono la stessa cosa sia i fat pointer (8 + 8 byte) , sia la vtable che ha due puntatori sempre ( 8 + 8 byte).
+
+\subsubsection{Tempo di vita dei riferimenti}
+
+Il borrow checker garantisce che tutti gli accessi a un riferimento avvengono solo in un intervallo di tempo(righe di codice) compreso in quelle in cui il dato esiste.
+Serve a impedire i \textbf{dangling pointer}.L'insieme delle righe in cui si fa accesso al riferimento costituisce il suo \textbf{lifetime}.Tale informazione è mantenuta,
+dal compilatore, insieme alle informazioni che descrivono il tipo del riferimento e non ha nessuna rappresentazione in fase di esecuzione.
+Sebbene in molte situazioni possa essere omesso, il tempo di vita di un riferimento può essere espresso nella firma del tipo, nel seguente modo:
+\textbf{\&'a NomeTipo}, dove \textbf{a} è un identificativo qualsiasi e il simbolo \textbf{'}(tick) serve a qualificarlo come tempo di vita.
+Tale notazione è utile in quelle situazioni in cui occorre imporre vincoli sulla durata relativa dei tempi di vita di due o più riferimenti.
+Se un riferimento è valido per l’intera durata di un programma, viene indicato con la notazione \textbf{\&'static NomeTipo}.Una
+stringa espressa in formato letterale ( “some string” ) ha come tipo \textbf{\&'static str}, in quanto la sequenza di caratteri viene allocata dal
+compilatore nella sezione delle costanti e non viene mai rilasciata.
+Per essere lecito, il tempo di vita di un riferimento deve essere contenuto nel tempo di vita del valore a cui punta.
+Il borrow checker si fa carico di garantire tale vincolo.
+
+
+\begin{figure}[H]
+    \centering
+    \animategraphics[
+        loop,          % ripete all'infinito
+        controls,      % (opzionale) mostra i controlli play/pause
+        width=0.9\textwidth
+    ]{2}{C:/Users/simon/Desktop/Appunti_Rust/img/LifeTime_anim/img_}{0}{3}
+    \caption{Lifetime}\label{fig:figure9}
+\end{figure}
+
+\attenzione{Il tempo di vita di una variabile inizia quando la variabile viene dichiarata let x; anche se non ha un valore}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/lifetime_2}
+    \caption{Lifetime a Vec}\label{fig:figure10}
+\end{figure}
+
+
+\begin{itemize}
+    \item Le regole, ovviamente, valgono anche quando si crea un riferimento ad una parte di una struttura dati più grande
+    \begin{itemize}
+        \item L’esistenza in vita del riferimento deve essere inclusa in quella della struttura a cui punta
+        \item \texttt{let v = vec![1, 2, 3];}
+        \item \texttt{let r = \&v[1]; \hspace{1cm} // v deve durare più a lungo di r}
+    \end{itemize}
+
+    \item Se, al contrario si memorizzano dei riferimenti in una struttura, tutti questi riferimenti devono avere una durata di vita maggiore della struttura dati
+    in cui sono memorizzati.Come nel esempio di sopra che non è possibile stampare \textbf{v} perchè il riferimento ad \textbf{a} termina prima.
+\end{itemize}
+
+Ovviamente la cosa diventa più rilevante quando abbiamo delle funzioni, se una funzione riceve un parametro di tipo riferimento (mutabile o meno), il
+tempo di vita del riferimento diventa parte integrante della firma della funzione
+
+\begin{rustbox}
+    fn f(p: &i32) { .. } ⇒ fn f<'a>(p:&'a i32) { .. }
+\end{rustbox}
+
+Il molti casi il compilatore provvede in automatico ad assegnare i tempi di vita.Ma nel caso in cui la funzione ricevi \textbf{più riferimenti}, può essere
+necessario indicare il tempo di vita, e specificare se questo è vincolato al più breve o se siano disgiunti.
+
+Qua abbiamo un solo identificatore
+
+\begin{rustbox}
+    fn f<'a>(p1:&'a i32, p2:&'a i32) { … }
+\end{rustbox}
+
+Qua abbiamo due identificatori diversi
+
+\begin{rustbox}
+    fn f<'a, 'b>(p1:&'a i32, p2:&'b i32) { ..}
+\end{rustbox}
+
+
+Uno dei casi più frequenti in cui il compilatore non riesce a dedurre il corretto tempo di vita è legato a funzioni che restituiscono un riferimento,
+estratto da una delle strutture dati ricevute in ingresso , in tale caso occorre annotare il tipo restituito con la corretta etichetta
+
+\begin{rustbox}
+    fn f<'a, 'b>(p1:&'a Foo, p2:&'b Bar) -> &'b i32 { /*..*/ return &p2.y; }
+\end{rustbox}
+
+
+\begin{rustbox}[Uso dei lifetime con una funzione che restituisce uno tra due riferimenti]
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x }
+    else { y }
+}
+
+fn main() {
+    let s1 = String::from("lunga");
+    let res;
+    {
+        let s2 = String::from("corta");
+        res = longest(&s1, &s2);
+    }
+    println!("Il più lungo è {}", res);
+}
+\end{rustbox}
+
+La funzione \texttt{longest} restituisce uno dei due riferimenti ricevuti in ingresso, quindi è necessario introdurre un parametro di lifetime \texttt{'a} per esprimere che il valore restituito deve vivere almeno quanto entrambi i parametri, e in pratica non può vivere più del più breve tra i due.
+
+Nel \texttt{main}, il riferimento restituito da \texttt{longest(\&s1, \&s2)} potrebbe riferirsi sia a \texttt{s1} sia a \texttt{s2}. Tuttavia, \texttt{s2} è definita in un blocco interno e viene distrutta alla fine di tale blocco. Di conseguenza, il risultato assegnato a \texttt{res} non può essere usato fuori dal blocco, perché potrebbe essere un riferimento a un valore non più valido.
+
+Rust rifiuta quindi questo codice in compilazione, impedendo la creazione di riferimenti pendenti.
+
+\domanda{A cosa ci serve una funzione che ritorna un riferimento?}
+
+Ci serve in tutti quei casi in cui vogliamo esplorare una struttura dati senza fare delle copie
+
+Lo scopo degli identificatori relativi al ciclo di vita è \textbf{duplice}:
+\begin{itemize}
+    \item Per il codice che \textbf{invoca} la funzione (chiamante), essi indicano su \textbf{quale}, tra gli indirizzi in ingresso, è basato il risultato in uscita.
+    \item Per il codice \textbf{all'interno} della funzione (chiamato), essi garantiscono che vengano restituiti solo indirizzi cui \textbf{è lecito accedere} per (almeno) il tempo di vita indicato.
+\end{itemize}
+
+Lo stesso tipo di ragionamento vale per le strutture dati.
+Se una struttura che contiene riferimenti è contenuta, a sua volta, in un'altra struttura, anche quest'ultima deve avere il tempo di vita esplicitato.
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/struct_lifetime}
+    \caption{Lifetime Struct}\label{fig:figure11}
+\end{figure}
+
+\subsubsection{Confronto tra riferimenti}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.8}
+    \setlength{\tabcolsep}{10pt}
+
+    \begin{tabular}{p{3.5cm} p{5.2cm} p{5.2cm}}
+        \hline
+        \textbf{Proprietà} & \centering\textbf{\&T} & \centering\textbf{Box<T>}\tabularnewline
+        \hline
+
+        \textbf{Possesso} &
+        \textcolor{blue}{\textbf{No}}: prestito &
+        \textcolor{blue}{\textbf{Sì}}: possessore unico
+        \tabularnewline
+
+        \hline
+
+        \textbf{Rilascio} &
+        A carico del possessore &
+        Automatico al termine dello scope
+        \tabularnewline
+
+        \hline
+
+        \textbf{Validità} &
+        Garantita dal compilatore &
+        Garantita in fase di esecuzione
+        \tabularnewline
+
+        \hline
+
+        \textbf{Nullabilità} &
+        Mai nullo &
+        Mai nullo
+        \tabularnewline
+
+        \hline
+
+        \textbf{Aliasing e mutabilità} &
+        Controllata: o molti riferimenti in sola lettura o un solo riferimento mutabile &
+        Soggetta alle regole del possesso (no aliasing)
+        \tabularnewline
+
+        \hline
+    \end{tabular}\label{tab:table5}
+\end{table}
+
+
+\subsection{Slice}
+
+Una \textbf{slice} (fetta) è una \textbf{VISTA} di una sequenza contigua di elementi, la cui lunghezza \textbf{NON} è nota in fase di compilazione, ma disponibile durante l'esecuzione.
+\begin{itemize}
+    \item Internamente viene rappresentata come \texttt{fat pointer}: una \textbf{tupla di due elementi}, il primo dei quali punta al primo valore della sequenza, mentre il secondo indica il numero di elementi consecutivi.
+    \item Una slice di elementi \texttt{T} ha tipo \texttt{[T]}.
+\end{itemize}
+
+Una slice \textbf{non possiede} i dati cui fa riferimento:
+\begin{itemize}
+    \item Questi appartengono sempre ad un'altra variabile, da cui la slice viene derivata.
+    \item Tutti i valori contenuti sono garantiti essere inizializzati, gli accessi sono verificati in fase di esecuzione.
+\end{itemize}
+
+È possibile ricavare una slice a partire da un array, ma anche da altri tipi di contenitori (\texttt{std::Vec<T>}, \texttt{String}, \texttt{Box<[T]>}, \ldots).
+
+
+\begin{rustbox}
+    let a: [i32;5] = [1,2,3,4,5]; //array di 5 interi
+    let s = &a[1..3]; //s è una slice formata da 2 elementi 2,3
+    let two = s[0]; //two contiene il valore 2
+\end{rustbox}
+
+\begin{figure}[H]
+    \centering % Centra l'immagine
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/Slice}
+    \caption{Slice}\label{fig:figure11}
+\end{figure}
+
+Una volta che la variabile è stata mossa è stata mossa per sempre almeno che non la riassegniamo con let
+
+
+
+
+
+
+
+
+
+

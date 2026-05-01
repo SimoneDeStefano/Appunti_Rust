@@ -1,0 +1,257 @@
+Uno smart pointer è una struttura che si comporta come un puntatore ma fornisce funzionalità aggiuntive , come gestione
+automatica della memoria e controllo dell'ownership, conteggio dei riferimenti , accesso esclusivo con attesa
+Gli smart pointer quindi si comportano come dei puntatori, pur non essendo dei veri puntatori, ma li possiamo usare come tali perché
+implementano i tratti \emph{Deref} e \emph{DerefMut}.Questi due tratti mi permettono di usare una struttura qualunque come fosse un puntatore.
+Analizziamo i vari puntatori che Rust offre.
+
+\subsection{Box<T>}
+È una struttura che incapsula un puntatore a un blocco allocato sullo heap(nello stack c'è il puntatore allo heap
+che di solito è 8 byte , e nello heap il dato allocato).
+Box ha il possesso del dato puntato e quando esce dal suo scope , il blocco sullo heap viene rilasciato automaticamente,
+grazie all'implementazione del tratto \emph{Drop}.Volendo è possibile rilasciare anticipatamente il blocco , invocando la funzione
+\emph{drop(b)}.
+
+Nel caso in cui facciamo b = b1 , ovvero lo muoviamo , Box non implementa il tratto Copy questo significa
+che il possesso viene ceduto alla nuova variabile che ne diventa responsabile del suo rilascio.
+In sostanza il puntatore viene spostato da b a b1, e la vecchia variabile non è più accessibile da quel momento in poi,perchè
+non è possibile avere due riferimenti diversi allo stesso blocco sullo heap.
+
+Il tipo T può avere una dimensione non nota in fase di compilazione(ovvero significa che non implementa il tratto \emph{Sized}),
+in questo caso l'oggetto Box<T> si trasforma in un \emph{fat pointer} formato da un puntatore all'elemento e un intero usize che contiene
+la dimensione dell'elemento stesso.
+
+Lo stesso vale se invece del dato T , si usa un \emph{dyn trait} , si ha sempre un fat pointer solo che questa volta è formato da due puntatori,
+uno all'elemento sullo heap e uno alla vtable del tratto.
+
+Il tipo di cui non sappiamo la dimensione sono \textbf{slice} o i \textbf{tipi dinamici},esempio:
+
+\begin{rustbox}
+    let b1 = Box<[i32]> = Box::new([1,2,3,4]);
+
+    let b2 = Box<dyn Debug> = Box::new([1,2,3,4]);
+\end{rustbox}
+
+\subsection{Rc<T>}
+
+Questo smart pointer è utile nelle situazioni in cui vogliamo avere più possessori di uno stesso dato \textbf{immutabile}.
+È formato da un puntatore(che sta sullo stack) ad un blocco allocato sullo heap formato da 3 campi:
+\begin{itemize}
+    \item Un campo in cui vi è il dato , questo dato T è immutabile , non può essere cambiato.O meglio può essere cambiato solo se esiste un un'unico riferimento al dato(strong vale 1).
+    Per mutarlo bisogna usare il metodo \textbf{get\_mut(this : \&Rc<T>) -> Option<\&mut t>}, questo metodo funziona cosi:
+    \begin{itemize}
+        \item Se non esistono altri puntatori al dato , questo metodo ritorna Some(\& mut t) , permettendo di modificare il dato
+        \item Se esistono più riferimenti allo stesso dato , ritorna None(non è possibile modificare il dato), questo perchè non è
+        possibile avere più riferimenti mutabili allo stesso dato.
+    \end{itemize}
+    \item Un campo \textbf{strong} che indica quante copie del puntatore esistono, questo campo viene incrementato ogni volta che il dato viene clonato.
+    E ogni volta che il puntatore esce dal proprio scope(droppato) o viene droppato prima , questo contatore viene decrementato, e se arriva a 0 , il blocco
+    viene rilasciato.Ovviamente appena creo un oggetto di tipo RC questo campo vale subito 1 perchè ho il puntatore al quel dato e il campo weak vale 0.
+    Quando clono in pratica vado a creare più puntori sullo stack che puntano tutti allo stesso blocco sullo heap.
+    \item Un campo \textbf{weak} che indica quanti riferimenti deboli sono presenti
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/rc}
+    \caption{Rc<T>}
+\end{figure}
+
+Esempio :
+\begin{rustbox}
+        fn main() {
+            let mut valore = Rc::new(5);
+            {
+                println!("Valore: {:?}", valore);
+                let copia = Rc::clone(&valore);
+                match Rc::get_mut(&mut valore) {
+                    Some(v) => *v += 10, // Modifica il valore se è possibile.
+                    None => println!("Non è possibile ottenere un riferimento mutabile."),
+                }
+            }
+            // Prova a ottenere un riferimento mutabile.
+            match Rc::get_mut(&mut valore) {
+                Some(v) => *v += 10, // Modifica il valore se è possibile.
+                None => println!("Non è possibile ottenere un riferimento mutabile."),
+            }
+            println!("Valore: {:?}", valore);
+        }
+\end{rustbox}
+\nota{RC può essere utilizzato solo in contesti single-thread , per i contesti multi-thread si usa Arc<T>,questo perchè l'operazione di incremento e decremento dei
+campi strong e weak non è thread-safe.}
+
+I metodi :
+\begin{itemize}
+    \item \textbf{Rc::get_mut(&mut rc) -> Option<&mut T>} - restituisce un riferimento mutabile se e solo se rc è l'unico riferimento forte al valore altrimenti ritorna None
+    \item \textbf{Rc::make_mut(&mut rc) -> &mut T} - restituisce sempre un riferimeto mutabile: tuttavia, se esistono altri riferiementi forti, il valore verrà prima clonato,cosi da
+    lasciare invariato quanto conosciuto dagli altri possessori.
+\end{itemize}
+
+\subsection{Weak<T>}
+Ci permette di creare delle strutture con delle dipendenze circolari.
+È una versione di Rc che contiene un riferimento senza possesso al blocco allocato, dunque non partecipa
+al processo di tenuta in vita dell'oggetto , ma ci arriva solo le l'oggetto è vivo.
+Si crea un valore di tipo Weak<T> a partire da un valore di tipo Rc<T> con il metodo \textbf{Rc::downgrade(\&rc)},
+se il valore originale esiste ancora(quindi il campo strong vale almeno 1) allora creiamo un oggetto weak , in questo caso
+si va a incrementare il campo \emph{weak}.
+Quando vogliamo riportarlo a essere un Rc , dobbiamo usare il metodo \emph{upgrade()}, questo verifica che strong è maggiore di 0, se lo è
+significa che il dato c'è ancora e quindi incrementa il conteggio e ritorna come risultato un Option<Rc<T>>  , questo perchè il contatore potrebbe essere a 0 e quindi il dato potrebbe non esserci più.
+Quando faccio .upgrade vado a incrementare solo il campo strong il campo weak resta cosi come è perchè quel campo viene incrementato solo con il metodo downgrade.
+
+\attenzione{Weak non è direttamente dereferenziabile. Se facciamo *w su un oggetto weak, non otteniamo l'accesso al dato,questo perchè weak
+non implementa il tratto Deref. L'unica soluzione per accedre al dato a cui quel Weak punta è usare il metodo .upgrade()}
+
+\begin{rustbox}
+        fn main() {
+            let five = Rc::new(5);
+            let ten = Rc::clone(&five);
+            let weak_five = Rc::downgrade(&five);
+            println!("Conteggio referenze strong di five: {}", Rc::strong_count(&five)); \\2
+            println!("Conteggio referenze weak di five: {}", Rc::weak_count(&five)); \\1
+            let strong_five: Option<Rc<_>> = weak_five.upgrade();
+            println!("Conteggio referenze strong di five: {}", Rc::strong_count(&five)); \\3
+            println!("Conteggio referenze weak di five: {}", Rc::weak_count(&five)); \\1
+            drop(strong_five);
+            println!("Conteggio referenze strong di five: {}", Rc::strong_count(&five));\\2
+            println!("Conteggio referenze weak di five: {}", Rc::weak_count(&five));\\1
+            drop(ten);
+            drop(weak_five);
+            println!("Conteggio referenze strong di five: {}", Rc::strong_count(&five));\\1
+            println!("Conteggio referenze weak di five: {}", Rc::weak_count(&five));\\0
+        }
+\end{rustbox}
+
+\nota{Se sono nella condizione in cui \emph{strong = 0} e \emph{weak = 1} , e provo a fare .upgrade
+sul weak , questo ritorna None perchè il valore originale non c'è più quindi non possiamo più accedervi, come in questo esempio :
+}
+\begin{rustbox}
+        fn main() {
+            let five = Rc::new(5);
+            let weak_five = Rc::downgrade(&five);
+            println!("{:?}", five);
+            drop(five);
+            let strong_five: Option<Rc<_>> = weak_five.upgrade();
+            println!("{:?}", strong_five); //OUT : None , se commento il drop(five) allora qua stamperò Some(5)
+        }
+\end{rustbox}
+
+\subsection{Cell<T>}
+Il tipo Cell<T> permette di avere più riferimenti mutabili(\& mut) allo stesso valore ,cosa che normalmente il
+borrow checker di Rust ci impedirebbe di avere perchè possiamo avere un solo riferimento mutabile per volta.
+Cell<T>(T deve essere Sized) implementa un meccanismo di \emph{interior mutability} , e il dato contenuto al suo interno è memorizzato nello stack.
+
+\attenzione{Cell non può funzionare in contesti multi-thread.Non possiamo inchiuderlo in un Arc tipo cosi : \texttt{Arc::new(Cell::new(0));} non compilerebbe.
+Non implementa i tratto Synch,quindi non può essere accesso da più thread contemporaneamente}.
+
+Queste sostituzioni di dati posso farle attraverso alcuni metodi che il tipo Cell mette a disposizione come il metodo :
+\begin{itemize}
+    \item \textbf{set(\&self, val: T)} -> imposta il valore contenuto nella cella con il valore passato come parametro
+    \item \textbf{get(\&self) -> T} -> restituisce il dato contenuto al suo interno a patto che T implementi il tratto Copy
+    \item \textbf{take(\&self) -> T} -> restituisce il valore contenuto, sostituendolo con il risultato dell’invocazione di Default::default(), a patto che T implementi il tratto Default
+    \item \textbf{replace(\&self , val : T) -> T } -> sostituisce il valore contenuto nella cella con quello passato come parametro e lo restituisce come risultato
+    \item \textbf{into\_inner(\&self) -> T} -> consuma la cella e restituisce il valore contenuto, questo come replace non pone restrizioni sul tipo di dato
+\end{itemize}
+
+Esempio con Cell :
+\begin{rustbox}
+        struct SomeStruct {
+            a: u8,
+            b: Cell<u8>,
+        }
+        fn main() {
+            let my_struct = SomeStruct {
+                a: 0,
+                b: Cell::new(1),
+            };
+            // my_struct.a = 100;
+            // ERRORE: `my_struct` è immutabile
+            my_struct.b.set(100);
+            // OK: anche se `my_struct` è immutabile, `b` è una Cell e può essere modificata
+            println!("{:?}", my_struct);
+        }
+\end{rustbox}
+
+\subsection{RefCell<T>}
+
+E’ un contenitore simile a Cell, alloca sullo stack, ma più complesso ,perchè mentre Cell possiede solo il dato ,
+qui ci sono 2 campi , uno per il dato e uno per il flag(borrow).Quel flag serve a dire se abbiamo creato dei riferimenti a quel dato e se si sono il lettura o in scrittura.
+Perchè :
+\begin{itemize}
+    \item Se non c'è l'ha nessuno allora posso accedere al dato
+    \item Se qualcuno c'è l'ha in lettura e
+    \begin{itemize}
+        \item Viene chiesto in lettura , si segna che siamo n+1 ad avercelo in lettura.
+        \item Viene chiesto in scrittura allora panica
+    \end{itemize}
+    \item Se qualcuno c'è l'ha in scrittura e viene chiesto in scrittura o lettura panica.
+\end{itemize}
+
+Anche questo come Cell offre una serie di metodi per manipolare i dati al suo interno e sono:
+\begin{itemize}
+    \item \textbf{borrow(\&self)->Ref<'\_,T>} - Restituisce uno smart pointer che implementa il tratto Deref, oppure provoca un panic se è già presente un riferimento mutabile.
+    \item \textbf{borrow\_mut(\&self)->RefMut<'\_,T>} - restituisceunosmartpointercheimplementailtrattoDerefMut<T> , oppure provoca un panic se è già presente un riferimento semplice
+    \item \textbf{try\_borrow(\&self)->Result<Ref<T>,BorrowError>} - Restituisce un risultato contenente un riferimento mutabile al valore , se possibile senza panicare.
+    \item \textbf{try\_borrow\_mut(\&self)->Result<RefMut<T>,BorrowMutError>} - Restituisce un risultato contenente un riferimento mutabile al valore, se possibile senza panicare.
+    \item \textbf{into\_inner(self) -> T} - Consuma RefCell e ritorna il valore contenuto al suo interno.
+    \item \textbf{get\_mut(\&mut self) -> \&mut T} - Restituisce un riferimento mutabile al valore contenuto nel RefCell se non ci sono altri riferimenti attivi
+\end{itemize}
+
+Esempio:
+\begin{rustbox}
+        fn main() {
+            let mut c = RefCell::new(5);
+            println!("Il dato è {:?}", c);
+            {
+                *c.get_mut() += 5;
+                println!("Il dato aggiornato è {:?}", c);
+                let mut m = c.borrow_mut();
+                if (c.try_borrow().is_err())
+                {
+                    println!("Non posso fare un altro prestito"); // Si entra qua
+                }*
+                m = 6;
+                println!("Il dato è {:?}", m);
+            }
+            if (c.try_borrow().is_ok())
+            {
+                println!("Posso fare un altro prestito");
+                let m = c.borrow();
+                println!("Il dato è {:?}", m);
+                if (c.try_borrow_mut().is_ok())
+                {
+                    println!("Posso fare un altro prestito"); // non si entra qua
+                    let mut m2 = c.borrow_mut();
+                }
+                drop(m);
+                let val = c.into_inner();
+                println!("Valore Finale dopo la distruzione del RefCell{:?}", val);
+            }
+        }
+\end{rustbox}
+
+\nota{
+    La combinazione Rc<RefCell<T>> consente di avere più proprietari di uno stesso dato e di modificarlo tramite mutabilità interna, con verifica delle regole di borrowing a runtime, ed è utilizzabile esclusivamente in contesti single-thread.
+    Significa che quel dato cosi fatto può avere molti proprietari e che può essere mutato.
+}
+
+\subsection{Cow<'a,B>}
+Questo smart pointer implementa il meccanismo \emph{clone on write}.
+Ovvero se si cerca di modificare il dato contenuto, e questo è condiviso, il dato viene clonato: si prende possesso della copia e si effettua la modifica,lasciando l'originale invariato.
+Mentre se il dato che si vuole modificare era già posseduto , non avviene nessuna clonazione e la modifica si applica direttamente.
+
+E' implementato cosi :
+\begin{rustbox}
+        pub enum  Cow<'a,B>
+            where B : 'a + ToOwned + ?Sized,
+        {
+            Borrowed(&'a B), \\Questo indica che il valore è preso in prestito e non può essere modificato
+            Owned(<B as ToOwned>::Owned), \\Questo indica che il valore è di proprietà e può essere modificato
+        }
+\end{rustbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer}
+    \caption{Smart Pointer}
+\end{figure}
+
+vedere lezione 17
+e lab 4 e 5 fare
