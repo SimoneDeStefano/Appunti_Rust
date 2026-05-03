@@ -1,6 +1,33 @@
-pub enum  Cow<'a,B>
-            where B : 'a + ToOwned + ?Sized,
-        {
-            Borrowed(&'a B), \\Questo indica che il valore è preso in prestito e non può essere modificato
-            Owned(<B as ToOwned>::Owned), \\Questo indica che il valore è di proprietà e può essere modificato
+    fn main() {
+        let(tx,rx) = sync_channel()::<String>(1); //il tipo che metto dentro deve godere del tratto Send seno non posso inviare
+        //qui abbiamo creato un thread che manda , ma creiamo più sender
+        let mut handles = vec![];
+        for t in 1..4 {
+            let tx = tx.clone(); //ho n+1 sender perchè c'è l'originale
+            handles.push(thread::spawn( move ||{
+                for i in 0..3 {
+                    println!("Thread {t} Sending {}", i);
+                    if tx.send(format!("Message {}.{}", t,i)).is_err() {
+                        println!("Aborting...");
+                        return;
+                    }
+                }
+                println!("Sender {t} done!");
+            }));
         }
+        drop(tx);
+        //qua creo un thread che riceve
+        //t2 non finisce perchè c'è l'originale , finche non lo distruggo io t2 continua
+        //ad esistere
+        handles.push( thread::spawn( move || {
+            while let Ok(v) = rx.recv() {
+                println!("Got {}", v);
+            }
+            println!("Receiver done!");
+        }));
+        )
+
+        for h in hanles {
+            h.join().unwrap();
+        }
+    }

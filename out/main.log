@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.10.15)  1 MAY 2026 17:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.10.15)  3 MAY 2026 17:35
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -8193,23 +8193,40 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.35}) h
 as been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.19 I
-      l tipo T può avere una dimensione non nota in fase di compilazione(ov...
-
+l.22 
+     
 pdfTeX warning (ext4): destination with the same identifier (name{figure.36}) h
 as been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.19 I
-      l tipo T può avere una dimensione non nota in fase di compilazione(ov...
- <c:/Users/simon/Desktop/Appunti_Rust/img/consumatori.png> <c:/Users/simon/Desk
-top/Appunti_Rust/img/consumatori2.png>]
+l.22 
+      <c:/Users/simon/Desktop/Appunti_Rust/img/consumatori.png> <c:/Users/simon
+/Desktop/Appunti_Rust/img/consumatori2.png>]
+\openout6 = `main.listing'.
+
+
+./lezione-13-smart-pointer.tex:32: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.32 \end{rustbox}
+                  
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 32--32
+
+ []
+
 <C:/Users/simon/Desktop/Appunti_Rust/img/rc.png, id=2382, 555.07375pt x 612.287
 5pt>
 File: C:/Users/simon/Desktop/Appunti_Rust/img/rc.png Graphic file (type png)
 <use C:/Users/simon/Desktop/Appunti_Rust/img/rc.png>
 Package pdftex.def Info: C:/Users/simon/Desktop/Appunti_Rust/img/rc.png  used o
-n input line 46.
+n input line 54.
 (pdftex.def)             Requested size: 377.85419pt x 416.80779pt.
 
 
@@ -8224,10 +8241,10 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 \openout6 = `main.listing'.
 
 
-./lezione-13-smart-pointer.tex:69: Undefined control sequence.
+./lezione-13-smart-pointer.tex:77: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.69 \end{rustbox}
+l.77 \end{rustbox}
                   
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8382,15 +8399,200 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.37}) h
 as been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.69 \end{rustbox}
+l.77 \end{rustbox}
                    <c:/Users/simon/Desktop/Appunti_Rust/img/rc.png>]
+./lezione-13-smart-pointer.tex:83: Missing $ inserted.
+<inserted text> 
+                $
+l.83 ...bf{Rc::get_mut(&mut rc) -> Option<&mut T>}
+                                                   - restituisce un riferime...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-13-smart-pointer.tex:83: Misplaced alignment tab character &.
+<argument> Rc::get_mut(&
+                        mut rc) -> Option<&mut T>
+l.83 ...bf{Rc::get_mut(&mut rc) -> Option<&mut T>}
+                                                   - restituisce un riferime...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-13-smart-pointer.tex:83: Misplaced alignment tab character &.
+<argument> Rc::get_mut(&mut rc) -> Option<&
+                                           mut T>
+l.83 ...bf{Rc::get_mut(&mut rc) -> Option<&mut T>}
+                                                   - restituisce un riferime...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-13-smart-pointer.tex:83: Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.83 ...bf{Rc::get_mut(&mut rc) -> Option<&mut T>}
+                                                   - restituisce un riferime...
+I've deleted a group-closing symbol because it seems to be
+spurious, as in `$x}$'. But perhaps the } is legitimate and
+you forgot something else, as in `\hbox{$x}'. In such cases
+the way to recover is to insert both the forgotten and the
+deleted material, e.g., by typing `I$}'.
+
+
+LaTeX Warning: Command \` invalid in math mode on input line 83.
+
+
+./lezione-13-smart-pointer.tex:84: LaTeX Error: Command \item invalid in math m
+ode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.84     \item
+               \textbf{Rc::make_mut(&mut rc) -> &mut T} - restituisce sempre...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+./lezione-13-smart-pointer.tex:84: Missing $ inserted.
+<inserted text> 
+                $
+l.84     \item \textbf
+                      {Rc::make_mut(&mut rc) -> &mut T} - restituisce sempre...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+
+Overfull \hbox (273.8611pt too wide) in paragraph at lines 83--84
+[]\T1/lmr/bx/n/10.95 Rc::get$[]\OML/lmm/m/it/10.95 ut\OT1/lmr/m/n/10.95 (\OML/l
+mm/m/it/10.95 mutrc\OT1/lmr/m/n/10.95 )\OMS/lmsy/m/n/10.95 ^^@ \OML/lmm/m/it/10
+.95 > Option < mutT > \OMS/lmsy/m/n/10.95 ^^@\OML/lmm/m/it/10.95 restituisceunr
+iferimentomutabileseesoloserc\OT1/lmr/m/n/10.95 �\OML/lmm/m/it/10.95 l[]unicori
+ferimentofortealvalorealtrimentiritornaNone
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 83--84
+
+ []
+
+./lezione-13-smart-pointer.tex:84: Missing $ inserted.
+<inserted text> 
+                $
+l.84 ...m \textbf{Rc::make_mut(&mut rc) -> &mut T}
+                                                   - restituisce sempre un r...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-13-smart-pointer.tex:84: Misplaced alignment tab character &.
+<argument> Rc::make_mut(&
+                         mut rc) -> &mut T
+l.84 ...m \textbf{Rc::make_mut(&mut rc) -> &mut T}
+                                                   - restituisce sempre un r...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-13-smart-pointer.tex:84: Misplaced alignment tab character &.
+<argument> Rc::make_mut(&mut rc) -> &
+                                     mut T
+l.84 ...m \textbf{Rc::make_mut(&mut rc) -> &mut T}
+                                                   - restituisce sempre un r...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-13-smart-pointer.tex:84: Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.84 ...m \textbf{Rc::make_mut(&mut rc) -> &mut T}
+                                                   - restituisce sempre un r...
+I've deleted a group-closing symbol because it seems to be
+spurious, as in `$x}$'. But perhaps the } is legitimate and
+you forgot something else, as in `\hbox{$x}'. In such cases
+the way to recover is to insert both the forgotten and the
+deleted material, e.g., by typing `I$}'.
+
+
+LaTeX Warning: Command \` invalid in math mode on input line 84.
+
+
+./lezione-13-smart-pointer.tex:86: LaTeX Error: Command \end{itemize} invalid i
+n math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.86 \end{itemize}
+                  
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+./lezione-13-smart-pointer.tex:86: Missing $ inserted.
+<inserted text> 
+                $
+l.86 \end{itemize}
+                  
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+
+Overfull \hbox (572.94295pt too wide) in paragraph at lines 84--86
+[]\T1/lmr/bx/n/10.95 Rc::make$[]\OML/lmm/m/it/10.95 ut\OT1/lmr/m/n/10.95 (\OML/
+lmm/m/it/10.95 mutrc\OT1/lmr/m/n/10.95 )\OMS/lmsy/m/n/10.95 ^^@ \OML/lmm/m/it/1
+0.95 > mutT \OMS/lmsy/m/n/10.95 ^^@ \OML/lmm/m/it/10.95 restituiscesempreunrife
+rimetomutabile \OT1/lmr/m/n/10.95 : \OML/lmm/m/it/10.95 tuttavia; seesistonoalt
+ririferiementiforti; ilvaloreverr\OT1/lmr/m/n/10.95 �\OML/lmm/m/it/10.95 primac
+lonato; cosidalasciareinvariatoquantoconosciutodaglialtripossessori:
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--86
+
+ []
+
+./lezione-13-smart-pointer.tex:86: Missing } inserted.
+<inserted text> 
+                }
+l.86 \end{itemize}
+                  
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+./lezione-13-smart-pointer.tex:86: Missing } inserted.
+<inserted text> 
+                }
+l.86 \end{itemize}
+                  
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
 \openout6 = `main.listing'.
 
-
-./lezione-13-smart-pointer.tex:105: Undefined control sequence.
+./lezione-13-smart-pointer.tex:121: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.105 \end{rustbox}
+l.121 \end{rustbox}
                    
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8411,10 +8613,10 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 \openout6 = `main.listing'.
 
 
-./lezione-13-smart-pointer.tex:119: Undefined control sequence.
+./lezione-13-smart-pointer.tex:135: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.119 \end{rustbox}
+l.135 \end{rustbox}
                    
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8456,16 +8658,27 @@ in the document preamble.
 Alternatively, save the file in UTF-8 using your editor or another tool
 
 )
-Underfull \hbox (badness 10000) in paragraph at lines 119--119
+Underfull \hbox (badness 10000) in paragraph at lines 135--135
 
  []
 
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[92]
 \openout6 = `main.listing'.
 
-./lezione-13-smart-pointer.tex:155: Undefined control sequence.
+
+./lezione-13-smart-pointer.tex:171: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.155 \end{rustbox}
+l.171 \end{rustbox}
                    
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8607,37 +8820,28 @@ in the document preamble.
 Alternatively, save the file in UTF-8 using your editor or another tool
 
 )
-
-
-Package fancyhdr Warning: \headheight is too small (12.0pt): 
-(fancyhdr)                Make it at least 13.59999pt, for example:
-(fancyhdr)                \setlength{\headheight}{13.59999pt}.
-(fancyhdr)                You might also make \topmargin smaller:
-(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
-
-[92]
-Underfull \hbox (badness 10000) in paragraph at lines 155--155
+Underfull \hbox (badness 10000) in paragraph at lines 171--171
 
  []
 
 
-Overfull \hbox (0.5776pt too wide) in paragraph at lines 175--176
+Overfull \hbox (0.5776pt too wide) in paragraph at lines 191--192
 []\T1/lmr/bx/n/10.95 borrow_mut(&self)->RefMut<'_,T> \T1/lmr/m/n/10.95 - re-sti
 -tui-sceu-no-smart-poin-ter-cheim-ple-men-tail-trat-
  []
 
 
-Overfull \hbox (3.58945pt too wide) in paragraph at lines 177--178
+Overfull \hbox (3.58945pt too wide) in paragraph at lines 193--194
 []\T1/lmr/bx/n/10.95 try_borrow_mut(&self)->Result<RefMut<T>,BorrowMutError> \T
 1/lmr/m/n/10.95 - Re-sti-tui-sce un
  []
 
 \openout6 = `main.listing'.
 
-./lezione-13-smart-pointer.tex:213: Undefined control sequence.
+./lezione-13-smart-pointer.tex:229: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.213 \end{rustbox}
+l.229 \end{rustbox}
                    
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8784,16 +8988,16 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
 
 [93]
-Underfull \hbox (badness 10000) in paragraph at lines 213--213
+Underfull \hbox (badness 10000) in paragraph at lines 229--229
 
  []
 
 \openout6 = `main.listing'.
 
-./lezione-13-smart-pointer.tex:233: Undefined control sequence.
+./lezione-13-smart-pointer.tex:249: Undefined control sequence.
 <argument> \normalfont \bfseries \faRust 
                                          \ Rust
-l.233 \end{rustbox}
+l.249 \end{rustbox}
                    
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -8976,15 +9180,28 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
 
 [94]
-<C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png, id=2513, 1225.57875
+Underfull \hbox (badness 10000) in paragraph at lines 249--249
+
+ []
+
+<C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png, id=2512, 1225.57875
 pt x 684.5575pt>
 File: C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png Graphic file (t
 ype png)
 <use C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png>
 Package pdftex.def Info: C:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.
-png  used on input line 237.
+png  used on input line 253.
 (pdftex.def)             Requested size: 377.85419pt x 211.05118pt.
-)
+) (./lezione-14-concorrenza.tex
+<C:/Users/simon/Desktop/Appunti_Rust/img/spazio_indirizzamento.png, id=2513, 23
+94.9475pt x 888.31876pt>
+File: C:/Users/simon/Desktop/Appunti_Rust/img/spazio_indirizzamento.png Graphic
+ file (type png)
+<use C:/Users/simon/Desktop/Appunti_Rust/img/spazio_indirizzamento.png>
+Package pdftex.def Info: C:/Users/simon/Desktop/Appunti_Rust/img/spazio_indiriz
+zamento.png  used on input line 13.
+(pdftex.def)             Requested size: 377.85419pt x 140.14137pt.
+
 
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -8998,11 +9215,1267 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.38}) h
 as been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.275 \end{document}
-                     <c:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png
->]
+l.16 
+      <c:/Users/simon/Desktop/Appunti_Rust/img/smart_pointer.png>]
+\openout6 = `main.listing'.
 
-LaTeX Warning: Hook 'shipout/lastpage' executed on wrong page (94 not 95).
+
+./lezione-14-concorrenza.tex:50: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.50 \end{rustbox}
+                  
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 50--50
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[96
+pdfTeX warning (ext4): destination with the same identifier (name{figure.39}) h
+as been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.54 I
+      n questo esempio non vi sono punti di contatto tra le variabili , ma n...
+ <c:/Users/simon/Desktop/Appunti_Rust/img/spazio_indirizzamento.png>]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:91: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.91 \end{rustbox}
+                  
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 91--91
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[97]
+
+./lezione-14-concorrenza.tex:141: LaTeX Error: Unicode character ⇒ (U+21D2)
+               not set up for use with LaTeX.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.141 }
+       
+You may provide a definition with
+\DeclareUnicodeCharacter 
+
+
+./lezione-14-concorrenza.tex:141: LaTeX Error: Unicode character ⇒ (U+21D2)
+               not set up for use with LaTeX.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.141 }
+       
+You may provide a definition with
+\DeclareUnicodeCharacter 
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[98
+pdfTeX warning (ext4): destination with the same identifier (name{table.2}) has
+ been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.150 
+      ]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:169: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.169 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:14: LaTeX Error: Invalid U
+TF-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.14 ... i thread saranno terminati si proseguirà
+                                                  
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:14: LaTeX Error: Invalid U
+TF-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.14 ... i thread saranno terminati si proseguirà
+                                                  
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+Underfull \hbox (badness 10000) in paragraph at lines 169--169
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[99]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:246: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.246 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[100]
+./lezione-14-concorrenza.tex:255: Missing $ inserted.
+<inserted text> 
+                $
+l.255 ...a dell’errore, mediante il metodo into_
+                                                  error() che fornisce
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+<C:/Users/simon/Desktop/Appunti_Rust/img/mutex.png, id=2645, 232.29643pt x 137.
+65715pt>
+File: C:/Users/simon/Desktop/Appunti_Rust/img/mutex.png Graphic file (type png)
+
+<use C:/Users/simon/Desktop/Appunti_Rust/img/mutex.png>
+Package pdftex.def Info: C:/Users/simon/Desktop/Appunti_Rust/img/mutex.png  use
+d on input line 258.
+(pdftex.def)             Requested size: 377.85419pt x 223.92755pt.
+./lezione-14-concorrenza.tex:260: Missing $ inserted.
+<inserted text> 
+                $
+l.260 \end{figure}
+                  
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-14-concorrenza.tex:260: Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.260 \end{figure}
+                  
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+./lezione-14-concorrenza.tex:260: Undefined control sequence.
+\endfigure ...box \columnwidth \fi \box \@currbox 
+                                                  \vskip \intextsep \relax 
+l.260 \end{figure}
+                  
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+./lezione-14-concorrenza.tex:260: Missing number, treated as zero.
+<to be read again> 
+                   \vskip 
+l.260 \end{figure}
+                  
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+
+
+./lezione-14-concorrenza.tex:260: LaTeX Error: \begin{document} ended by \end{f
+igure}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.260 \end{figure}
+                  
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+./lezione-14-concorrenza.tex:260: Extra \endgroup.
+\end  ...end#1\endcsname \@checkend {#1}\endgroup 
+                                                  \UseHook {env/#1/after}\if...
+l.260 \end{figure}
+                  
+Things are pretty mixed up, but I think the worst is over.
+
+\openout6 = `main.listing'.
+
+./lezione-14-concorrenza.tex:313: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.313 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte sequence (�\lst@FillFixed@).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20                 // Il mutex è 
+                                    avvelenato. Recuperiamo il valore
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20                 // Il mutex è 
+                                    avvelenato. Recuperiamo il valore
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[101]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:348: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.348 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ... i thread saranno terminati si proseguirà
+                                                  
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ... i thread saranno terminati si proseguirà
+                                                  
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[102]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:375: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.375 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 375--375
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[103]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:414: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.414 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:8: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.8 ...      // 2) pubblico (Release): chi vedrà 
+                                                  READY=true con Acquire ved...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:8: LaTeX Error: Invalid UT
+F-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.8 ...      // 2) pubblico (Release): chi vedrà 
+                                                  READY=true con Acquire ved...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:8: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.8 ...: chi vedrà READY=true con Acquire vedrà 
+                                                  anche DATA=42
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:8: LaTeX Error: Invalid UT
+F-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.8 ...: chi vedrà READY=true con Acquire vedrà 
+                                                  anche DATA=42
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte sequence (�\lst@FillFixed@).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ... Acquire, leggere DATA (anche Relaxed) è 
+                                                  ok: visibilità garantita ...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ... Acquire, leggere DATA (anche Relaxed) è 
+                                                  ok: visibilità garantita ...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ...e DATA (anche Relaxed) è ok: visibilità 
+                                                  garantita dalla coppia
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:15: LaTeX Error: Invalid U
+TF-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.15 ...e DATA (anche Relaxed) è ok: visibilità 
+                                                  garantita dalla coppia
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+Underfull \hbox (badness 10000) in paragraph at lines 414--414
+
+ []
+
+\openout6 = `main.listing'.
+
+./lezione-14-concorrenza.tex:424: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.424 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 424--424
+
+ []
+
+\openout6 = `main.listing'.
+
+./lezione-14-concorrenza.tex:446: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.446 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[104]
+Underfull \hbox (badness 10000) in paragraph at lines 446--446
+
+ []
+
+\openout6 = `main.listing'.
+
+./lezione-14-concorrenza.tex:495: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.495 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[105]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:518: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.518 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 518--518
+
+ []
+
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[106]
+./lezione-14-concorrenza.tex:543: Misplaced alignment tab character &.
+<argument> pub fn wait<'a,T>( &
+                               self, guard : MutexGuard<'a,T> ) -> LockResul...
+l.543     }
+            - sospende il thread corrente fino alla ricezione di una notific...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+
+Overfull \hbox (54.18063pt too wide) in paragraph at lines 543--545
+[]\T1/lmr/bx/n/10.95 pub fn wait<'a,T>( self, guard : Mu-te-x-Guard<'a,T> ) -> 
+Loc-kRe-sult<MutexGuard<'a,T>>
+ []
+
+./lezione-14-concorrenza.tex:545: Missing $ inserted.
+<inserted text> 
+                $
+l.545     \item \textbf{pub fn notify_one(&self)}
+                                                  - sveglia un thread a caso...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-14-concorrenza.tex:545: Misplaced alignment tab character &.
+<argument> pub fn notify_one(&
+                              self)
+l.545     \item \textbf{pub fn notify_one(&self)}
+                                                  - sveglia un thread a caso...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-14-concorrenza.tex:545: Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.545     \item \textbf{pub fn notify_one(&self)}
+                                                  - sveglia un thread a caso...
+I've deleted a group-closing symbol because it seems to be
+spurious, as in `$x}$'. But perhaps the } is legitimate and
+you forgot something else, as in `\hbox{$x}'. In such cases
+the way to recover is to insert both the forgotten and the
+deleted material, e.g., by typing `I$}'.
+
+
+./lezione-14-concorrenza.tex:546: LaTeX Error: Command \item invalid in math mo
+de.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.546     \item
+                \textbf{pub fn notify_all(&self)} - svelgia tutti i thread i...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+./lezione-14-concorrenza.tex:546: Missing $ inserted.
+<inserted text> 
+                $
+l.546     \item \textbf
+                       {pub fn notify_all(&self)} - svelgia tutti i thread i...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-14-concorrenza.tex:546: Missing $ inserted.
+<inserted text> 
+                $
+l.546     \item \textbf{pub fn notify_all(&self)}
+                                                  - svelgia tutti i thread i...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+./lezione-14-concorrenza.tex:546: Misplaced alignment tab character &.
+<argument> pub fn notify_all(&
+                              self)
+l.546     \item \textbf{pub fn notify_all(&self)}
+                                                  - svelgia tutti i thread i...
+I can't figure out why you would want to use a tab mark
+here. If you just want an ampersand, the remedy is
+simple: Just type `I\&' now. But if some right brace
+up above has ended a previous alignment prematurely,
+you're probably due for more error messages, and you
+might try typing `S' now just to see what is salvageable.
+
+./lezione-14-concorrenza.tex:546: Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.546     \item \textbf{pub fn notify_all(&self)}
+                                                  - svelgia tutti i thread i...
+I've deleted a group-closing symbol because it seems to be
+spurious, as in `$x}$'. But perhaps the } is legitimate and
+you forgot something else, as in `\hbox{$x}'. In such cases
+the way to recover is to insert both the forgotten and the
+deleted material, e.g., by typing `I$}'.
+
+
+./lezione-14-concorrenza.tex:547: LaTeX Error: Command \end{itemize} invalid in
+ math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.547 \end{itemize}
+                   
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+./lezione-14-concorrenza.tex:547: Missing $ inserted.
+<inserted text> 
+                $
+l.547 \end{itemize}
+                   
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+
+Overfull \hbox (205.45299pt too wide) in paragraph at lines 546--547
+[]\T1/lmr/bx/n/10.95 pub fn notify$[]\OML/lmm/m/it/10.95 ll\OT1/lmr/m/n/10.95 (
+\OML/lmm/m/it/10.95 self\OT1/lmr/m/n/10.95 ) \OMS/lmsy/m/n/10.95 ^^@ \OML/lmm/m
+/it/10.95 svelgiatuttiithreadinattesasullaconditionvariable; cheuscirannounaall
+avolta; dalmetodowaitpossedendoillock
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 546--547
+
+ []
+
+./lezione-14-concorrenza.tex:547: Missing } inserted.
+<inserted text> 
+                }
+l.547 \end{itemize}
+                   
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+./lezione-14-concorrenza.tex:547: Missing } inserted.
+<inserted text> 
+                }
+l.547 \end{itemize}
+                   
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+<C:/Users/simon/Desktop/RUST/esercitazioni/img/wait.png, id=2863, 1204.5pt x 51
+1.9125pt>
+File: C:/Users/simon/Desktop/RUST/esercitazioni/img/wait.png Graphic file (type
+ png)
+<use C:/Users/simon/Desktop/RUST/esercitazioni/img/wait.png>
+Package pdftex.def Info: C:/Users/simon/Desktop/RUST/esercitazioni/img/wait.png
+  used on input line 565.
+(pdftex.def)             Requested size: 377.85419pt x 160.58934pt.
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[107]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:616: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.616 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:17: LaTeX Error: Invalid U
+TF-8 byte sequence (�\lst@FillFixed@).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.17                 println!("Thread {} è 
+                                            arrivato alla barriera", i);
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:17: LaTeX Error: Invalid U
+TF-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.17                 println!("Thread {} è 
+                                            arrivato alla barriera", i);
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[108
+pdfTeX warning (ext4): destination with the same identifier (name{figure.41}) h
+as been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.616 \end{rustbox}
+                    <c:/Users/simon/Desktop/RUST/esercitazioni/img/wait.png>]
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[109]
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[110]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:738: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.738 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing)
+Underfull \hbox (badness 10000) in paragraph at lines 738--738
+
+ []
+
+\openout6 = `main.listing'.
+
+./lezione-14-concorrenza.tex:767: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.767 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:3: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3 ... valore al canale, ma essendo la capacità 
+                                                  0,
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:3: LaTeX Error: Invalid UT
+F-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3 ... valore al canale, ma essendo la capacità 
+                                                  0,
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:4: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.4         // si bloccherà 
+                             fino a quando il valore non verrà letto dal re...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:4: LaTeX Error: Invalid UT
+F-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.4         // si bloccherà 
+                             fino a quando il valore non verrà letto dal re...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:4: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.4 ...ccherà fino a quando il valore non verrà 
+                                                  letto dal receiver.
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:4: LaTeX Error: Invalid UT
+F-8 byte "A0.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.4 ...ccherà fino a quando il valore non verrà 
+                                                  letto dal receiver.
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[111]
+\openout6 = `main.listing'.
+
+
+./lezione-14-concorrenza.tex:803: Undefined control sequence.
+<argument> \normalfont \bfseries \faRust 
+                                         \ Rust
+l.803 \end{rustbox}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+(C:/Users/simon/Desktop/Appunti_Rust/out/main.listing
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:3: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3 ...eato un thread che manda , ma creiamo più 
+                                                  sender
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:3: LaTeX Error: Invalid UT
+F-8 byte "B9.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3 ...eato un thread che manda , ma creiamo più 
+                                                  sender
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:6: LaTeX Error: Invalid UT
+F-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.6 ...t tx = tx.clone(); //ho n+1 sender perchè 
+                                                  c'è l'originale
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:6: LaTeX Error: Invalid UT
+F-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.6 ...t tx = tx.clone(); //ho n+1 sender perchè 
+                                                  c'è l'originale
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:6: LaTeX Error: Invalid UT
+F-8 byte sequence (�\lst@FillFixed@).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.6 ...= tx.clone(); //ho n+1 sender perchè c'è 
+                                                  l'originale
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:6: LaTeX Error: Invalid UT
+F-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.6 ...= tx.clone(); //ho n+1 sender perchè c'è 
+                                                  l'originale
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte sequence (�\expandafter).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20         //t2 non finisce perchè 
+                                      c'è l'originale , finche non lo distr...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20         //t2 non finisce perchè 
+                                      c'è l'originale , finche non lo distr...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte sequence (�\lst@FillFixed@).
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20         //t2 non finisce perchè c'è 
+                                           l'originale , finche non lo distr...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+
+C:/Users/simon/Desktop/Appunti_Rust/out/main.listing:20: LaTeX Error: Invalid U
+TF-8 byte "A8.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20         //t2 non finisce perchè c'è 
+                                           l'originale , finche non lo distr...
+
+The document does not appear to be in UTF-8 encoding.
+Try adding \UseRawInputEncoding as the first line of the file
+or specify an encoding such as \usepackage [latin1]{inputenc}
+in the document preamble.
+Alternatively, save the file in UTF-8 using your editor or another tool
+
+)
+Underfull \hbox (badness 10000) in paragraph at lines 803--803
+
+ []
+
+)
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[112]
+
+LaTeX Warning: Hook 'shipout/lastpage' executed on wrong page (95 not 112).
                Rerun to correct this.
 
 (C:/Users/simon/Desktop/Appunti_Rust/out/main.aux)
@@ -9014,17 +10487,23 @@ L3 programming layer <2025-09-02>
 
 LaTeX Warning: There were multiply-defined labels.
 
-Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: EDDD77C5E757495967274C0A94E719B1;18599.
+
+Package rerunfilecheck Warning: File `main.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `main.out':
+(rerunfilecheck)             Before: EDDD77C5E757495967274C0A94E719B1;18599
+(rerunfilecheck)             After:  690150B791700043AD2095114FA236C8;20742.
  ) 
 Here is how much of TeX's memory you used:
- 33885 strings out of 467748
- 677892 string characters out of 5431137
- 1425851 words of memory out of 5000000
- 60659 multiletter control sequences out of 15000+600000
+ 34491 strings out of 467748
+ 690136 string characters out of 5431137
+ 1492851 words of memory out of 5000000
+ 60830 multiletter control sequences out of 15000+600000
  702251 words of font info for 97 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 98i,12n,101p,592b,1719s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 98i,12n,101p,776b,1719s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/texlive/2025/texmf-dist/fonts/type1/public/lm/lmbx10.pfb><c:/texlive/2025
 /texmf-dist/fonts/type1/public/lm/lmbx12.pfb><c:/texlive/2025/texmf-dist/fonts/
 type1/public/lm/lmmi10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/lm/lm
@@ -9037,11 +10516,11 @@ ve/2025/texmf-dist/fonts/type1/public/lm/lmsy10.pfb><c:/texlive/2025/texmf-dist
 /lm/lmtk10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/lm/lmtt10.pfb><c:
 /texlive/2025/texmf-dist/fonts/type1/public/lm/lmtt12.pfb><c:/texlive/2025/texm
 f-dist/fonts/type1/public/lm/lmtti10.pfb>
-Output written on C:/Users/simon/Desktop/Appunti_Rust/out/main.pdf (95 pages, 8
-450151 bytes).
+Output written on C:/Users/simon/Desktop/Appunti_Rust/out/main.pdf (112 pages, 
+8805639 bytes).
 PDF statistics:
- 2842 PDF objects out of 2984 (max. 8388607)
- 2505 compressed objects within 26 object streams
- 1163 named destinations out of 1200 (max. 500000)
- 1681 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 3404 PDF objects out of 3580 (max. 8388607)
+ 3040 compressed objects within 31 object streams
+ 1561 named destinations out of 1728 (max. 500000)
+ 1696 words of extra memory for PDF output out of 10000 (max. 10000000)
 

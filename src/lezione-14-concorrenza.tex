@@ -1,0 +1,807 @@
+Un Thread rappresenta una computazione indipendente, dotato di un proprio stack collocato nello stesso spazio di indirizzamento in cui
+operano gli altri thread del processo.
+Tutti i thread presenti in un processo condividono :
+\begin{itemize}
+    \item Le variabili globali
+    \item Le costanti
+    \item L'area eseguibile in cui è contenuto il codice(Spazio di indirizzamento)
+    \item Lo heap
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/spazio_indirizzamento}
+    \caption{Spazio indirizzamento del processo}
+\end{figure}
+
+Uno dei benefici della concorrenza è la riduzione del sovraccarico dovuta alla comunicazione tra processi.
+Sebbene la suddetta parallelizzazione possa essere fatta anche creando processi separati, il costo di comunicazione e sincronizzazione tra processi è sensibilmente più alto di quello tra thread
+questo perchè i thread condividono lo spazio di indirizzamento ed è possibile trasferire la proprietà di strutture dati da un thread ad un altro semplicemente comunicando il puntatore.
+Per ottenere un effetto analogo tra processi differenti, sarebbe necessario serializzare la struttura dati presente nel processo originale, trasferire una copia della rappresentazione ottenuta
+nel processo destinazione e qui ricostruire una copia della struttura dati.
+
+Se più thread sono in esecuzione , non è possibile garantire un \emph{ordinamento predicibile} almeno che non si usano dei costrutti di sincronizzazione.
+\begin{rustbox}[Esempio di non determinismo]
+    fn run(msg: &str) {
+        for i in 1..10 {
+            println!("{}{}",msg,i);
+            thead::sleep(Duration::from_nanos(1));
+        }
+    }
+
+    fn main() {
+        let t1 = thread::spawn(|| {run("aaaa"); });
+        let t2 = thread::spawn(|| {run("bbbb"); });
+        t1.join().unwrap();
+        t2.join().unwrap();
+    }
+
+    /*Output
+    aaaa0
+    aaaa1
+    aaaa2
+    bbbb0
+    bbbb1
+    aaaa3
+    aaaa4
+    bbbb2
+    bbbb3
+    ...*/
+\end{rustbox}
+L'output in questo esempio ad ogni esecuzione potrebbe cambiare,perchè ogni thread agisce a modo suo.
+L'unica certezza è che le righe che cominciano con "aaa" , o "bbb" sono tra loro ordinate.
+
+In questo esempio non vi sono punti di contatto tra le variabili , ma nel caso in cui ci sono(due thread accedono
+alla stessa variabile condivisa[data race]) , il non determinismo può dare origine a dei comportamenti inattesi.
+Questa cosa è ben visibile in C/C++ , mentre in Rust no perchè c'è il borrow checker che si fa garante che un’intera gamma di possibili errori non possano verificarsi, almeno
+in safe Rust, nel blocco Unsafe si.
+L'interferenza si verifica quando più thread fanno accesso a uno stesso dato, modificandolo
+Ad esempio immaginiamo che 2 thread modificano la variabile condivisa “a” e che fanno una semplice operazione di incremento a++. Questa sembra un’azione innocente ma nasconde due operazioni in cascata che sono
+int temp = a;
+a = temp+1;
+quindi il thread si potrebbe bloccare alla linea int temp = a e cedere l’esecuzione a un altro thread che semai l’incrementa e poi quello che era rimasto appeso riprende da li ma ovviamente si trova tutto incasinato
+
+Questa cosa in Rust è possibile , avere dell'interferenza ma controllata(sincronizzata) e lo si fa attraverso l'uso di Mutex,RwLock,atomiche, condition variable.
+
+\textbf{Mutex} genera la barriera e garantisce che entrando nel blocco di codice venga invalidata la linea di cache corrispondente alla variabile
+condivisa e quando esco da quel blocco di codice venga fatta la flush della cache , \emph{il mutex da solo non garantisce il determinismo}.
+
+\textbf{Condition Variable}
+fa attendere un thread fino a quando una condizione non si verifica senza consumare CPU e, appoggiandosi ad un mutex garantiscono una barriera di protezione e coerenza delle memoria.
+CV insieme al Mutex garantiscono il determinismo.Può essere usata solo in coppia con un Mutex e ci permette di attendere senza consumare cicli di CPU.
+
+\nota{
+    Nel safe Rust non possono verificarsi interferenze pericolose (data race).
+    Le interferenze sono possibili solo se sincronizzate esplicitamente oppure in unsafe.
+}
+
+\nota{\textbf{fearless concurrency }indica la capacità di Rust di prevenire a compile-time grazie al borrow checker le data-race
+grazie al sistema di ownership, borrowing e ai tratti Send e Synch permettono di scrivere codice concorrente sicuro.}
+
+\subsection{Thread in Rust}
+
+In Rust un thread nativo si crea con la funzione \emph{std::thread::spawn(….) }, essa accetta una funzione lambda(chiusura) che rappresenta la computazione(quello che il thread deve fare in pratica le operazioni da fare)
+che il thread deve svolgere e ritorna una struct di tipo \emph{std::thread::JoinHandle<T>}, dove T rappresenta il tipo restituito dalla computazione del thread (ovvero il tipo ritornato dalla funzione lambda)
+Con .join()(da invocare sulla joinhandle precedentemente ritornata) attendiamo la terminazione del thread.
+\begin{rustbox}[Creazione thred e uso di Join]
+    let handle = std::thread::spawn(|| {
+        // lavoro del thread
+    });
+    handle.join().unwrap();
+\end{rustbox}
+
+Fare .join() significa blocca il thread corrente(di solito il main) finché il thread associato a handle non termina e ritorna un Result con
+\begin{itemize}
+    \item Ok(val) se la clousure è terminata e ha prodotto un valore
+    \item Err se la clousure durante la sue esecuzione ha panicato
+\end{itemize}
+
+Il Join garantisce solo che prima di uscire dal main(o da una funzione) tutti i thread siamo finiti.
+Fare .join() serve a evitare che il main termini prima dei thread , perchè se il main finisce il processo termina e c'è il rischio che i thread non
+vengono tagliati , ovvero possiamo perdere la possibilità di leggere il valore ritornato e la possibilità di sapere se ha panicato.
+
+\subsection{Tratti della concorrenza}
+I due tratti sono :
+\begin{itemize}
+    \item \textbf{Send} - applicato automaticamente a tutti i tipi che possono essere trasferiti in sicurezza da un thread a un altro, in pratica ci dice se possiamo
+    spostare il possesso di un valore verso un altro thread.
+    \item \textbf{Sync} - un tipo è sync se può essere condiviso in sicurezza tra più thread tramite riferimenti condivisi(\&T)
+\end{itemize}
+Sono due tratti marker(senza metodi) il cui scopo è fornire indicazioni sul comportamento di un tipo in un contesto multi-thread.
+Send ingloba Sync(Send è più generico,Synch è sottoinsieme di Send)
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Tipo}                                  & \textbf{Send}    & \textbf{Sync}          \\
+        \hline
+        \texttt{i32}, \texttt{String}, \texttt{Vec<T>} & Sì               & Sì                     \\
+        \hline
+        \texttt{Box<T>}                                & Sì               & Dipende da \texttt{T}  \\
+        \hline
+        \texttt{Rc<T>}                                 & No               & No                     \\
+        \hline
+        \texttt{Arc<T>}                                & Sì               & Si, se lo è \texttt{T} \\
+        \hline
+        \texttt{RefCell<T>}                            & No               & No                     \\
+        \hline
+        \texttt{Cell<T>}                               & Si(Dipende da T) & No                     \\
+        \hline
+        \texttt{Mutex<T>}                              & Sì               & Sì, se lo è \texttt{T} \\
+        \hline
+    \end{tabular}
+    \caption{Tratti di concorrenza \texttt{Send} e \texttt{Sync} per alcuni tipi comuni in Rust}
+\end{table}
+
+\nota{Dipende da T significa che se T è Send allora va bene altrimenti no, ad esempio :
+    \begin{itemize}
+        \item  \item Cell<T> è Send (se T: Send, e i32 lo è) ⇒ puoi spostarlo in un altro thread.
+        \item Cell<T> è non Sync ⇒ non puoi condividerlo contemporaneamente tra thread tramite riferimenti o Arc.
+    \end{itemize}
+}
+
+\subsection{Scoped Thread}
+Quando creiamo un thread con thread::spawn(..) il compilatore non può fare assunzioni sulla sua durata, di conseguenza impedisce
+l'utilizzo di riferimenti condivisi tra la funzione lamba del thread e la funzione all'interno della quale il thread viene creato(in pratica sto dicendo
+che devo usare sempre "move" quando creo il thread).
+Per questo vi è un altro modo di creare i thread in rust ed è in questo modo: \emph{thread::scope(|s: std::thread::Scope| { … })}, e dentro questo scope
+andiamo a definire tutti i thread che vogliamo , la funzione scope(...) non ritorna fino a che tutti i thread creati al suo interno non sono terminati.
+Questo permette al borrow checker di considerare corretto l'uso di riferimenti a variabili locali, dato che la loro durata sarà almeno pari a quella della funzione scope(...)e, di conseguenza, a quella dei thread creati al suo interno.
+
+\begin{rustbox}[Esempio con Scope]
+    fn main() {
+        let mut numbers = vec![1, 2, 3];
+        thread::scope(|s| {
+            s.spawn(|| {
+                println!("length: {}", numbers.len());
+                // riferimento a variabile locale che non deve essere catturata con move
+            });
+            s.spawn(|| {
+                for n in &numbers {
+                    println!("{n}");
+                }
+            });
+        });
+        // Solo quando entrambi i thread saranno terminati si proseguirà
+        numbers.push(4);
+        println!("Vettore: {:?}", numbers);
+    }
+\end{rustbox}
+
+\subsection{Modelli di concorrenza}
+La libreria standard di Rust supporta due modelli base per la realizzazione di programmi concorrenti :
+\begin{itemize}
+    \item
+    Il modello a stato condiviso , dove abbiamo una struttura dati a cui accedono più thread , e che mi da garanzia che le modifiche che faccio sono coerenti , in pratica c’è una struttura dati condivisa
+    \textbf{Mutex}
+    \item
+    Il modello a scambio di messaggi , questo prevede che di condiviso non c’è nulla , ma ci sono dei canali attraverso cui si possono inviare dei messaggi , questo modello prevede uno o più mittenti e un solo destinatario
+    \textbf{Channel}
+\end{itemize}
+
+\subsubsection{Modello a stato condiviso(Mutex)}
+Per poter condividere dati modificabili tra thread differenti, occorre disporre di un qualche meccanismo che permetta, ad un solo thread alla volta, di acquisire il permesso di modifica, lo
+si fa usando il \emph{Mutex}, che fa uso di due metodi \emph{lock()} e \emph{unlock()}.
+In pratica , bisogna associare ad ogni risorsa condivisa un mutex che deve essere sempre acquisito prima di fare accesso (sia in lettura che in scrittura) alla risorsa.
+
+In rust l'accesso ad uno stato condiviso richiede l'uso di due blocchi in cascata :
+\begin{itemize}
+    \item \textbf{Arc<T>} -> serve a permettere il possesso multiplo di una struttura dati in sola lettura da parte di più thread.
+    \item \textbf{Mutex<T>} o \textbf{RwLock<T>} o \textbf{tipi atomici} -> serve a consentire l'acquisizione in lettura o scrittura della struttura dati.
+\end{itemize}
+Esempio:
+\texttt{ let a = Arc::new(Mutex::new(0)); //incapsulo nel mutex un i32
+} "a" essendo un Arc non posso passarlo cosi come è , ma lo devo clonare per poterlo cedere ai singoli thread.
+
+\nota{ L’Arc lo uso solo quando devo passare quel dato a più thread , se non devo farlo non c’è bisogno di usarlo.}
+
+Un'oggetto di tipo Mutex(smart pointer) ha 3 campi e sono:
+\begin{itemize}
+    \item Un riferimento ad un mutex nativo del S.O.
+    \item Il dato T
+    \item Campo \emph{Poisoned}  serve a dire attenzione che questo dato non è proprio sicuro.
+\end{itemize}
+
+L'unico modo per accedere al dato T è usare il metodo \emph{.lock()}, questo metodo se ha avuto successo
+ritorna un \emph{MutexGuard<T>}, questo oggetto implementa il tratto Deref<T> e si comporta come un smart pointer.
+Dereferenziandolo si ottiene un riferimento al dato T.
+Quando il MutexGuard<T> esce dallo scope, il mutex nativo viene rilasciato, permettendo ad
+altri thread di chiederne il possesso.
+A tutti gli effetti MutexGuard<T> implementa il pattern RAII, ma - per come viene costruito - è
+necessariamente disponibile solo se si possiede il mutex.
+Se l’ultimo thread che ha acquisito il mutex fosse terminato prima di averlo rilasciato, il mutex
+si troverebbe nello stato avvelenato, e la risposta conterrebbe un errore
+
+\begin{rustbox}[Esempio con Mutex]
+    fn main(){
+        let v = Vec<i32> = vec![];
+
+        let m = Mutex::new(v);
+        let a = Arc::new(m);
+        let a1 = a.clone();
+        let a2 = a.clone();
+
+        let t1 = thread::spawn(move || {
+            if let Ok(mut g) = a1.lock(){
+                g.push(1);
+                g.push(2);
+                g.push(3);
+            }
+        });
+
+        let t2 = thread::spawn(move || {
+            if let Ok(mut g) = a2.lock(){
+                g.push(4);
+                g.push(5);
+                g.push(6);
+            }
+        });
+
+        t1.join().unwrap();
+        t1.join().unwrap();
+        println!("{:?}", a.lock().unwrap());
+    }
+
+    /* potrebbe essere 1,2,3,4,5,6 o 4,5,6,1,2,3 */
+\end{rustbox}
+
+Potrebbe succedere che mentre un thread possiede il lock , panica e questo panic comporta la contrazione dello stack e la terminazione di quel thread ,
+ma nella contrazione dello stack , c’è anche il rilascio dello smart pointer associato al Mutex , quindi sembra che non ci siano problemi , ma un rilascio
+dovuto a un panic è tipicamente avvenuto mentre io possedevo l’accesso al dato interno al Mutex , ma non so se quel dato l’ho cambiato o meno e questo il vero problema ,
+perchè gli altri che vengono dopo potrebbero trovare un dato parzialmente modificato , per questo motivo se mentre un thread possiede un Mutex , dovesse panicare il Mutex viene rilasciato
+ma viene settato un flag al suo interno che si chiama poison , questo serve a dire attenzione che questo dato non è proprio sicuro.Quando il prossimo chiama un lock() , otterrà un Result di tipo Error ,
+che ci dice attenzione , io ti do accesso ma quello che ci trovi dentro potrebbe non essere affidabile , e a quel punto possiamo abbandonare il lock , o prendere quel dato e aggiustarlo noi.
+Nella maggior parte dei casi non deve succedere ma può capitare con le cose molto complesse.
+E’ però possibile accedere al dato protetto dal Mutex(in lettura o scrittura) anche nel caso di Mutex avvelenato attraverso la lettura dell’errore, mediante il metodo into_error() che fornisce
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/Appunti_Rust/img/mutex}
+    \caption{Mutex}
+\end{figure}
+
+\nota{Mutex non implementa il tratto Copy, può avere un solo possessore. Questo vincolo si supera incapsulandolo in un Arc.}
+
+Un po di esempi:
+\begin{rustbox}[Esempio uso di Poisoned]
+    fn main() {
+        let data = Arc::new(Mutex::new(0));
+        let data_cloned = Arc::clone(&data);
+
+        let _ = thread::spawn(move || {
+            let mut num = data_cloned.lock().unwrap();
+            *num += 1;
+            panic!("Oops! Il thread ha avvelenato il mutex.");
+        })
+        .join();
+
+        // Tentiamo di acquisire il mutex nel thread principale
+        let result = data.lock();
+
+        match result {
+            Ok(guard) => {
+                println!("Mutex non avvelenato. Valore: {}", *guard);
+            }
+            Err(poisoned) => {
+                // Il mutex è avvelenato. Recuperiamo il valore
+                let mut guard = poisoned.into_inner();
+                println!("Mutex avvelenato. Valore recuperato: {}", *guard);
+
+                // Possiamo modificare il dato del mutex
+                *guard += 1;
+                println!("Stato del mutex resettato. Nuovo valore: {}", *guard);
+            }
+        }
+
+        // Tentiamo di acquisire nuovamente il mutex nel thread principale
+        let result = data.lock();
+
+        match result {
+            Ok(guard) => {
+                println!("Mutex non avvelenato. Valore: {}", *guard);
+            }
+            Err(poisoned) => {
+                // Il mutex rimane avvelenato, ma possiamo recuperare il valore
+                let mut guard = poisoned.into_inner();
+                println!("Mutex avvelenato. Valore recuperato: {}", *guard);
+
+                // Possiamo ancora modificare il dato
+                *guard += 1;
+                println!("Stato del mutex resettato. Nuovo valore: {}", *guard);
+            }
+        }
+    }
+\end{rustbox}
+
+Il mutex si avvelena solo se il panic avviene mentre il thread possiede il lock , se il panic avviene dopo aver rilasciato il lock , comunque il programma panica
+ma il mutex non si avvelena.
+
+Il mutex entra in gioco quando almeno uno devo scrivere, perchè finchè leggiamo possiamo esserne anche in 15 ma non ci diamo fastidio, il problema sorge quando uno
+vuole cambiare quel dato e quindi serve il lock perchè se cambia il dato mentre uno sta leggendo,significa che legge qualcosa di sbagliato.
+
+
+C’è un secondo modo di creare i thread , oltre alla funzione spawn che crea un thread destinato a vivere per un tempo non noto a priori, e di conseguenza,
+impedisce l'utilizzo di riferimenti condivisi tra la funzione lambda del thread e la funzione all'interno della quale il thread viene creato, per questo
+esiste una seconda funzione chiamata scope , \textbf{std::thread::scope(|s: std::thread::Scope| {…..}} , questa funzione accetta una lamba(chiusura)
+che verrà invocata direttamente da scope , e ha un parametro di tipo Scope , questa prepara solo l’invocazione di questa lamba , l’oggetto scope offre il metodo
+spawn per creare nuovi thread.
+
+\begin{rustbox}
+    fn main() {
+        let mut x = vec![1,2,3];
+        let mut x = 0;
+        thread::scope(|s| {
+            //lecito creare un riferimento a v
+            s.spawn(|| {
+                println!("Len {}",v.len());
+            });
+            //anche qui viene catturato &v
+            s.spawn(|| {
+                for n in &v {println!("{}",n);}
+                x += v[0] + v[2]; //x catturata come &mut
+            });
+        });
+        //Solo quando entrambi i thread saranno terminati si proseguirà
+        //non ci sono piu riferimenti e quindi si puo modificare
+        v.push(4);
+        assert_eq!(x , v.len())
+    }
+\end{rustbox}
+
+\subsubsection{RwLock<T>}
+E' una struttura che svolge le stesse funzioni di Mutex , solo che conviene usare questa struttura quando gli accessi in lettura
+e scrittura sono sbilanciati.Anche questa ha il campo poisoned come il Mutex , hanno la stessa struttura e si usano allo stesso modo.
+Perchè se uso un Mutex semplice che io voglia leggere o scrivere non fa nessuna differenza aspetto come abbiamo visto , sulla scrittura è giusto che sia solo ,
+ma sulla lettura potremmo anche essere di più tanto non è un problema per quello conviene RwLock.
+Questo struttura offre due metodi che sono :
+\begin{itemize}
+    \item \textbf{read()} - per accedere in modo condiviso in lettura , invece di ritornare un MutexGuard , torna un RwLockReadGuard.
+    Questo metodo permette l’accesso condiviso al dato e conta quanti thread stanno leggendo usando un contatore , se arriva uno che vuole scrivere ma questo contatore è maggiore di 0 ,
+    quello aspetta perchè significa che stiamo ancora leggendo quando questo arriva a 0 , allora quel thread accede e modifica il dato perchè significa che non c’è nessuno che sta leggendo
+    \item \textbf{write()} - per accedere in modo esclusivo in scrittura , torna un RwLockWriteGuard.
+    E' identico al lock di Mutex , ovvero ci da accesso in modo esclusivo al dato
+
+\end{itemize}
+Questi metodi sono come lock , invece di fare .lock() bisogna fare .read() o .write().
+
+\subsubsection{Tipi Atomici}
+Sono : AtomicBool, AtomicIsize, AtomicUsize, AtomicI8, AtomicU8, AtomicI16, AtomicU16, AtomicI32, AtomicU32, AtomicI64, AtomicU64.
+Permettono operazioni di lettura(load) e scrittura(store) con associata barriera di memoria.
+Esempio di come è implementato un atomi :
+\begin{rustbox}[Esempio di implementazione di un atomic]
+    impl AtomicI32{
+        pub fn load(&self , ordering : Ordering) -> i32;
+        pub fn store(&self , value : i32 , ordering : Ordering);
+    }
+\end{rustbox}
+
+Il parametro \emph{ordering} specifica le garanzie di memoria che vogliamo applicare.
+Le possibili varianti sono :
+\begin{itemize}
+    \item \textbf{Relaxed} - Non ha vincoli di ordinamento , garantisce solo l'atomicità dell'operazione
+    \item \textbf{Release} - si applica solo alle operazioni che eseguono una scrittura(store) e garantisce che tutte le scritture precedenti nel thread
+    diventino visibile a un thread che effettua una Acquire sullo stesso atomico(Scrivo i dati e poi li rendo visibili agli altri thread)
+    \item \textbf{Acquire} - si applica solo alle operazioni di lettura(load) e garantisce che se la lettura osserva un valore scritto con Release , allora tutte le scritture precedenti
+    alla Release sono visibili(Serve a consumare i dati)
+    \item \textbf{AcqRel} - Usato per operazioni che sono sia lettura che scrittura, combina le garanzie di Acquire e Release.Tipico per operazione
+    come fetch\_add.(Leggo in modo sincronizzato e poi pubblico il nuovo valore)
+    \item \textbf{SeqCst} - Fornisce la garanzia più forte , tutti i thread osservano le operazioni atomiche nello stesso ordine globale.
+\end{itemize}
+
+\attenzione{Non mescolare mai gli atomic con i Mutex, se abbiamo già un Mutex mettiamo i dati la dentro e basta senza usare gli atomic anche perchè sono complessi}
+
+Esempi :
+\begin{rustbox}[Esempi Ordering e Release]
+    static READY: AtomicBool = AtomicBool::new(false);
+    static DATA: AtomicI32 = AtomicI32::new(0);
+
+    fn main() {
+        let t_prod = thread::spawn(|| {
+            // 1) preparo i dati
+            DATA.store(42, Ordering::Relaxed);
+            // 2) pubblico (Release): chi vedrà READY=true con Acquire vedrà anche DATA=42
+            READY.store(true, Ordering::Release);
+        });
+
+        let t_cons = thread::spawn(|| {
+            // attendo che READY diventi true
+            while !READY.load(Ordering::Acquire) {}
+            // dopo Acquire, leggere DATA (anche Relaxed) è ok: visibilità garantita dalla coppia
+            let v = DATA.load(Ordering::Relaxed);
+            println!("DATA = {v}");
+        });
+
+        t_prod.join().unwrap();
+        t_cons.join().unwrap();
+    }
+\end{rustbox}
+
+\begin{rustbox}[Esempio con AcqRel]
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+    fn main() {
+        // read-modify-write: legge il vecchio valore e scrive il nuovo
+        let old = COUNTER.fetch_add(1, Ordering::AcqRel);
+        println!("old = {old}, new = {}", COUNTER.load(Ordering::Relaxed));
+    }
+\end{rustbox}
+
+\begin{rustbox}[Esempio con SeqCst]
+    static A: AtomicBool = AtomicBool::new(false);
+    static B: AtomicBool = AtomicBool::new(false);
+
+    fn main() {
+        let t1 = thread::spawn(|| {
+            A.store(true, Ordering::SeqCst);
+            let b = B.load(Ordering::SeqCst);
+            println!("t1 vede B = {b}");
+        });
+
+        let t2 = thread::spawn(|| {
+            B.store(true, Ordering::SeqCst);
+            let a = A.load(Ordering::SeqCst);
+            println!("t2 vede A = {a}");
+        });
+
+        t1.join().unwrap();
+        t2.join().unwrap();
+    }
+\end{rustbox}
+
+\begin{rustbox}[Thread producer e thread consumer]
+    const BUFFER_SIZE: usize = 10;
+
+    fn main() {
+        let buffer = Arc::new(Mutex::new(Vec::with_capacity(BUFFER_SIZE)));
+        let producer_finished = Arc::new(AtomicBool::new(false));
+
+        let buffer_clone = Arc::clone(&buffer);
+        let producer_finished_clone = Arc::clone(&producer_finished);
+
+        let producer_handle = thread::spawn(move || {
+            for i in 0..10 {
+                thread::sleep(std::time::Duration::from_nanos(10));
+
+                let mut buffer = buffer_clone.lock().unwrap();
+                buffer.push(i); // Aggiungi un valore al buffer
+                println!("Produttore: prodotto {}", i);
+            }
+
+            producer_finished_clone.store(true, Ordering::Release);
+        });
+
+        let buffer_clone = Arc::clone(&buffer);
+
+        let consumer_handle = thread::spawn(move || {
+            loop {
+                let mut buffer = buffer_clone.lock().unwrap();
+                let len = buffer.len();
+
+                if len > 0 {
+                    // Se ci sono elementi nel buffer, consumane uno
+                    let value = buffer.remove(0);
+                    println!("Consumatore: consumato {}", value);
+                } else if producer_finished.load(Ordering::Acquire) {
+                    // Se il produttore ha finito, esce dal ciclo
+                    break;
+                }
+                // Altrimenti, rilascia il lock e attendi
+            }
+
+            println!("Tutti gli elementi sono stati consumati");
+        });
+
+        producer_handle.join().unwrap();
+        consumer_handle.join().unwrap();
+    }
+
+\end{rustbox}
+
+Spiegazione del codice :
+Arc::clone non copia il Vec, copia l’Arc (incrementa il contatore).Quindi producer e consumer vedono lo stesso buffer.
+Il thread Producer , dorme un po , prende il lock sul dato , lo pusha e lo stampa.Quando finisce
+store(true, Release) pubblica il fatto che la produzione è terminata.
+Il thread Consumer , prende il lock sul buffer , se ci sono elementi(len > 0) rimuove il primo elemento e lo stampa , altrimenti se il buffer
+è vuoto e il producer ha finito(producer\_finished == true) esce dal loop.
+Questo Consumer spreca cicli CPU perchè gira a vuoto , fa busy waiting , la soluzione per non sprecare cicli di CPU è usare CondVar o Channel.
+
+Funzioni che i tipi atomici possono fare(sono funzioni read-modify-write) :
+\begin{rustbox}[Funzionalità degli atomic]
+    implAtomicI32 {
+        pub fn fetch_add(&self, v: i32, ordering: Ordering) -> i32; \\restituisce il valore precedente all'addizione e poi aggiorna il valore atomico
+        pub fn fetch_sub(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_or(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_and(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_nand(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_xor(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_max(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn fetch_min(&self, v: i32, ordering: Ordering) -> i32;
+        pub fn swap(&self, v: i32, ordering: Ordering) -> i32; // "fetch_store"
+    }
+\end{rustbox}
+
+Sono operazioni che restituiscono il valore precedente e il valore aggiornato può essere letto dopo tramite load().
+Implementano il meccanismo di mutabilità interna(come Cell<T>), Poiché le operazioni di modifica sono garantite essere thread-safe, i metodi che ne modificano il contenuto richiedono
+solo un accesso condiviso (\&self) e non un accesso esclusivo (\&mut self).
+
+Non offrono meccanismi di condivisione esplicita , per permettere a più thread di accedere al loro valore , anche questi bisogna
+incapsularli all'interno di un \emph{Arc<T>} , oppure dichiararli come variabili globali attraverso la parola chiave \emph{static}.
+
+\attenzione{Le variabili globali possono essere solo immutabili , non posso dichiarale mut.
+Questa cosa non si può fare : \texttt{static mut COUNTER = 0}.
+Questa cosa è possibile sono in Unsafe Rust , ovvero solo se inseriamo queste variabili in un blocco unsafe.}
+
+\subsubsection{Attese Condizionate}
+
+Le \textbf{Condition Variable} sono delle strutture dati di sincronizzazione che permettono di bloccare l'esecuzione di un thread,
+evitando il consumo di CPU nell'attesa che qualcosa succeda.
+In Rust una condition variable deve essere usata in coppia con un Mutex,vanno a braccetto e vive affianco al Mutex non dentro , in questo modo : \textbf{let pair = Arc::new( (Mutex::new(false), Condvar::new()) );}
+La struttura dati offerta da Rust è \textbf{CondVar} , questi sono i metodi principali offerti da questa struct :
+\begin{itemize}
+    \item \textbf{pub fn new() -> Condvar} - crea una nuova istanza
+    \item \textbf{pub fn wait<'a,T>(
+        &self,
+        guard : MutexGuard<'a,T>
+        ) -> LockResult<MutexGuard<'a,T>>
+    } - sospende il thread corrente fino alla ricezione di una notifica:durante la sospensione, rilascia il lock; al ricevere della notifica,riacquisisce il lock e restituisce
+    una nuova guardia.
+    \item \textbf{pub fn notify_one(&self)} - sveglia un thread a caso tra quelli in attesa sulla condition variable
+    \item \textbf{pub fn notify_all(&self)} - svelgia tutti i thread in attesa sulla condition variable, che usciranno una alla volta, dal metodo wait possedendo il lock
+\end{itemize}
+
+Chi chiama wait()  cosa fa?Sostanzialmente va dal S.O e gli chiede di farsi togliere dallo scheduler , e lo mette nella coda dei not\_runnable , e resta li fino a quando non si chiama una delle due forme di notify.
+Quando usiamo notify , va nella coda dei not\_runnable e vede se c’è qualcuno che è taggato con quella condition variable , se lo trova lo prendo e lo sposta nella coda dei runnable.
+Posso chiamare wait() , solo se possiedo un Mutex perchè ha bisogno di un MutexGuard.
+Il metodo wait() , ha bisogno di un MutexGuard , è lo smart pointer che ottengo quando posseggo il mutex , quindi se non ho preso il lock() di un Mutex , non posso chiamare la wait() , perchè mi manca quel parametro da mettergli dentro. Wait() sospende l’esecuzione del thread fino a quando qualcuno non chiamerà notify\_one o all. Quando chiamiamo una di queste due funzioni , l’implementazione di wait cercherà di riacquisire il Mutex , ma non lo memorizzerà nella variabile di prima , me lo restituisce dentro un Result , dicendo che se la wait è andata a buon fine c’è OK , che contiene il nuovo valore di LockGuard , altrimenti ritorna un Error. Quindi anche sulla wait() dobbiamo usare unwrap.
+Il wait() bisogna metterlo in un ciclo while(..), cosi andiamo a verificare se veramente il dato è cambiato e se è cambiato usciamo , altrimenti restiamo in attesa.
+Serve a evitare il problema delle \emph{notifiche spurie} , ovvero il thread potrebbe svegliarsi anche se nessuno ha chiamato notify().
+Infatti c'è un metodo che permette di semplificare questa cosa , invece di metterlo in un while, possiamo chiamare direttamente questo metodo :
+\textbf{wait\_while(\&self , guard : MutexGuard , condition : F)} dove F è una clousure FnMut.
+Questa funzione verifica se la condition , se questa ritorna true si riaddormenta altrimenti esce.
+
+E' possibile che qualcuno faccia partire un thread che chiama una notify mentre non c’è ancora nessuno pronto a ricevere , e se non c’è nessuno pronto a ricevere non succede nulla , perchè il S.O scorre la lista dei not\_runnable , non vede nessuno e quindi non fa nulla questa è una notifica persa. Il problema è che nella mia testa da programmatore li doveva esserci qualcuno ma in realtà non c’è e questo è un problema , quindi la notifa è persa , e questo è un motivo ulteriore per dire che nella wait() ci entro con il while…per verificare se quello che stavo aspettando si è già verificato.
+perchè se vado in wait() e nessuno fa notify resto in uno stato di deadlock.
+Oltre il wait\_while ci sono anche altre funzioni di wait come riportato nell'immagine.
+Questi permettono di limitare il tempo massimo di attesa, permettendo al thread di risvegliarsi anche in assenza del verificarsi della condizione.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{C:/Users/simon/Desktop/RUST/esercitazioni/img/wait}
+    \caption{Metodi Wait}
+\end{figure}
+
+qua so arrivato
+
+wait\_timeout e wait\_timeout\_while restituiscono anche un WaitTimeoutResult, che ti dice se ti sei svegliato perché:
+\begin{itemize}
+    \item è scaduto il tempo (timeout\_res.timed\_out() == true)
+    \item oppure qualcuno ti ha notificato (timed\_out() == false)
+\end{itemize}
+
+\nota{timed\_out(metodo da chiamare su timeout) , serve a vedere se il tempo è scaduto su una CondVar , nel caso in cui usiamo un wait\_timeout ad esempio}
+
+\subsubsection{Barrier}
+Le \emph{Barrier} sono strumenti di sincronizzazione che consentono a un certo numero di thread di attendersi l'un l'altro a un determinato
+punto di sincronizzazione.
+Un thread che arriva al punto di sincronizzazione chiama la funzione wait().
+\begin{rustbox}
+    fn main() {
+        let num_threads = 10;
+
+        // Crea una barriera per sincronizzare num_threads thread
+        let barrier = Arc::new(Barrier::new(num_threads));
+        let mut handles = Vec::with_capacity(num_threads);
+
+        for i in 0..num_threads {
+            let barrier_clone = Arc::clone(&barrier);
+
+            let handle = thread::spawn(move || {
+                println!("Thread {} sta facendo un po' di lavoro", i);
+
+                // Simula il lavoro con una sleep crescente per thread
+                thread::sleep(std::time::Duration::from_secs((i + 1).try_into().unwrap())); //mi permette di avere la stampa dopo ordinata da 0 a 9
+
+                println!("Thread {} è arrivato alla barriera", i);
+
+                // Attende che tutti i thread raggiungano la barriera
+                barrier_clone.wait();
+
+                println!("Thread {} ha superato la barriera", i);
+            });
+
+            handles.push(handle);
+        }
+
+        // Attende che tutti i thread completino il loro lavoro
+        for handle in handles {
+            handle.join().unwrap();
+        }
+    }
+\end{rustbox}
+
+Questo è l'output :
+
+Thread 0 sta facendo un po' di lavoro
+
+Thread 3 sta facendo un po' di lavoro
+
+Thread 2 sta facendo un po' di lavoro
+
+Thread 1 sta facendo un po' di lavoro
+
+Thread 4 sta facendo un po' di lavoro
+
+Thread 6 sta facendo un po' di lavoro
+
+Thread 7 sta facendo un po' di lavoro
+
+Thread 8 sta facendo un po' di lavoro
+
+Thread 9 sta facendo un po' di lavoro
+
+Thread 5 sta facendo un po' di lavoro
+
+Thread 0 è arrivato alla barriera
+
+Thread 1 è arrivato alla barriera
+
+Thread 2 è arrivato alla barriera
+
+Thread 3 è arrivato alla barriera
+
+Thread 4 è arrivato alla barriera
+
+Thread 5 è arrivato alla barriera
+
+Thread 6 è arrivato alla barriera
+
+Thread 7 è arrivato alla barriera
+
+Thread 8 è arrivato alla barriera
+
+Thread 9 è arrivato alla barriera
+
+Thread 9 ha superato la barriera
+
+Thread 8 ha superato la barriera
+
+Thread 2 ha superato la barriera
+
+Thread 6 ha superato la barriera
+
+Thread 4 ha superato la barriera
+
+Thread 0 ha superato la barriera
+
+Thread 3 ha superato la barriera
+
+Thread 1 ha superato la barriera
+
+Thread 5 ha superato la barriera
+
+Thread 7 ha superato la barriera
+
+\subsection{Scambio di messaggi(Channel)}
+
+\subsubsection{Canali Unbounded}
+In alternativa alla condivisione dello stato, Rust offre un meccanismo di comunicazione e sincronizzazione tra thread basato sulla condivisione di messaggi.
+Il canale conserva l'ordine con cui sono stati scritti i messaggi.I messaggi vengono letti nell'ordine con cui sono stati inseriti.
+Chi legge , legge alla velocità che può e quando non c'è nulla nel canale resta bloccato senza consumare cicli di CPU.
+Appena qualcuno inietta qualcosa nel canale, se io sono in attesa, mi sveglio e lo prendo.Se non sono in attesa, sta nel canale.
+Il Channel ci offre un modo per far sapere al receiver che non potrà più ricevere nulla perche' non ci sono più sender: non appena tutti i sender vanno via, il receiver, se era anche bloccato in una attesa,
+esce con un errore che dice che non ci sono più sender e quindi può smettere, senza aver bisogno di sapere a priori di quanti pezzi dovrà aspettare.
+Parallelamente, anche il sender riceve una indicazione.Se l'unico receiver andasse via (ossia viene distrutto e se ne fa il drop), un tentativo di invio fallisce poiché il channel sa che non c’è più la possibilità di ricevere il dato.
+Il producer crea un dato che sta possedendo, quando lo vogliono comunicare al ricevitore, lo cedono al canale.
+Quando l'ultimo sender esce di scena e il canale diventa vuoto.Il receiver riceve un error(RecvError).Questo permette di capire, da parte del receiver, che lui deve finire.
+Non basta che siano morti tutti i sender, se ho ancora dei messaggi nel canale, questi vengono svuotati.
+Il canale mi garantisce che tutto quello che lui ha preso in carico verrà smaltito e lo consegnerà (ammesso che vi sia un receiver).
+Parallelamente il senders a che tutto quello che mette nel canale finirà a destinazione, a patto che ci sia una destinazione.Se per qualche motivo la destinazione cessa di esistere, perché viene fatto il drop, ciò che c'è già nel canale, va perduto (perché nessuno è più in grado di leggerlo) e non posso più aggiungere nulla.
+Ogni eventuale tentativo di aggiunta ulteriore da origine ad unSendError che mi informa che non c’è più un receiver.
+
+In rust per fare tutto quello che abbiamo descritto abbiamo il costrutto \textbf{channel<T>()} restituisce una coppia ordinata(tupla) formata da :
+\begin{itemize}
+    \item \textbf{Sender<T>}
+    \item \textbf{Receiver<T>}
+\end{itemize}
+
+Tutti i dati inviati tramite il metodo \textbf{send(...)} della prima possono essere consumati attraverso il metodo \textbf{recv(..)} della seconda, nello stesso ordine in cui sono stati inviati.
+Il metodo \textbf{send(...)} offre la garanzia che chi lo invoca non sarà bloccato (ovvero il canale di comunicazione ha una capacità infinita di memorizzazione temporanea dei messaggi).
+Il metodo  \textbf{recv(..)} si blocca senza consumare cicli macchina in attesa di un messaggio o della terminazione dell’oggetto Sender e di tutti i suoi eventuali cloni.
+Entrambi ritornano un Result perchè se uno dei due non c'è più bisogna tornare un errore , perchè se il ricevitore viene deallocato, eventuali tentativi di invio falliscono con la generazione di un valore di tipo \textbf{SendError<T>}.
+Se tutti i trasmettitori vengono deallocati, tentativi di lettura sul ricevitore falliscono con la generazione di un valore di tipo \textbf{RecvError}.
+
+L'implementazione descritta gode della proprietà multiple producer - single consumer ovvero permette di creare più cloni dell'oggetto sender e obbliga
+ad avere una singola copia dell'oggetto receiver.
+
+In questo modello di comunicazione, il singolo dato prodotto da un thread viene ceduto al canale e da questo al thread ricevente che diventa il possessore finale del valore.
+
+
+I canali fatti cosi sono unbounded , cioè se invece di mandare 3 messaggi ne mandiamo 3 milioni è possibile che il sender scriva 3 milioni prima che il receiver inizia a leggere ,
+non ci sono vincoli , ma in alcuni situazioni non è quello che vogliamo , perchè potrebbe succedere che occupiamo una montagna di memoria senza sapere neanche il perchè , perchè ci aspettiamo che subito il receiver inizia a leggere.
+Per questo motivo possiamo generare i \emph{canali sincroni}.
+
+Esempi :
+\begin{rustbox}[Esempio Channel]
+    fn main() {
+        let (tx, rx) = channel();
+        for _ in 0..3 {
+            let tx = tx.clone();
+            // cloned tx dropped within thread
+            thread::spawn(move || tx.send("ok").unwrap());
+        }
+        // Drop the last sender to stop `rx` waiting for message.
+        // Occorre chiudere il canale,
+        // Senza questo il receiver continuerebbe a rimanere in attesa di messaggi
+        //e quindi non terminerebbe mai il programma
+        drop(tx);
+        // Unbounded receiver waiting for all senders to complete.
+        while let Ok(msg) = rx.recv() {
+            println!("{}", msg);
+        }
+    }
+\end{rustbox}
+
+Altro esercizio vedere slide 142,143.
+
+\subsubsection{Canali sincroni(bounded)}
+A differenza di un canale semplice, questo è limitato: se il numero di messaggi giacenti nel canale raggiunge il limite definito (bound) le invocazioni del metodo send(...) diventano bloccanti fino a che non si libera un posto eseguendo una lettura con successo.
+Per i canali sincroni la funzione è \textbf{sync\_channel<T>(bound :usize)} ritorna una coppia di valori di tipo:
+\begin{itemize}
+    \item \textbf{SyncSender<T>}
+    \item \textbf{Receiver<T>}
+\end{itemize}
+
+\attenzione{Se viene costruito un canale sincrono di dimensione 0, questo canale prende il nome di \textbf{rendezvous},
+    ovvero ogni operazione di lettura deve sovrapporsi temporalmente ad una di scrittura}.
+
+\begin{rustbox}[Esempio Rendevous]
+    fn main() {
+        let (sender, receiver) = mpsc::sync_channel(0);
+        // Questo thread tenta di inviare un valore al canale, ma essendo la capacità 0,
+        // si bloccherà fino a quando il valore non verrà letto dal receiver.
+        thread::spawn(move || {
+            sender.send("Sto trasmettendo un messaggio e ci aspettiamo
+            all'appuntamento").unwrap();
+            println!("Valore inviato.");
+        });
+        // Il receiver legge il valore dal canale.
+        let received_value = receiver.recv().unwrap();
+        println!("Valore ricevuto: {}", received_value);
+    }
+\end{rustbox}
+
+\begin{rustbox}[Esempio canale sincrono]
+    fn main() {
+        let(tx,rx) = sync_channel()::<String>(1); //il tipo che metto dentro deve godere del tratto Send seno non posso inviare
+        //qui abbiamo creato un thread che manda , ma creiamo più sender
+        let mut handles = vec![];
+        for t in 1..4 {
+            let tx = tx.clone(); //ho n+1 sender perchè c'è l'originale
+            handles.push(thread::spawn( move ||{
+                for i in 0..3 {
+                    println!("Thread {t} Sending {}", i);
+                    if tx.send(format!("Message {}.{}", t,i)).is_err() {
+                        println!("Aborting...");
+                        return;
+                    }
+                }
+                println!("Sender {t} done!");
+            }));
+        }
+        drop(tx);
+        //qua creo un thread che riceve
+        //t2 non finisce perchè c'è l'originale , finche non lo distruggo io t2 continua
+        //ad esistere
+        handles.push( thread::spawn( move || {
+            while let Ok(v) = rx.recv() {
+                println!("Got {}", v);
+            }
+            println!("Receiver done!");
+        }));
+        )
+
+        for h in hanles {
+            h.join().unwrap();
+        }
+    }
+\end{rustbox}
+
+e lab 4 e 5 fare

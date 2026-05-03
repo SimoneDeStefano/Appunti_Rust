@@ -137,3 +137,16 @@
 \contentsline {subsection}{\numberline {13.4}Cell<T>}{92}{subsection.13.4}%
 \contentsline {subsection}{\numberline {13.5}RefCell<T>}{93}{subsection.13.5}%
 \contentsline {subsection}{\numberline {13.6}Cow<'a,B>}{94}{subsection.13.6}%
+\contentsline {section}{\numberline {14}Lezione 14 - Concorrenza}{95}{section.14}%
+\contentsline {subsection}{\numberline {14.1}Thread in Rust}{97}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Tratti della concorrenza}{98}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Scoped Thread}{98}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}Modelli di concorrenza}{99}{subsection.14.4}%
+\contentsline {subsubsection}{\numberline {14.4.1}Modello a stato condiviso(Mutex)}{99}{subsubsection.14.4.1}%
+\contentsline {subsubsection}{\numberline {14.4.2}RwLock<T>}{103}{subsubsection.14.4.2}%
+\contentsline {subsubsection}{\numberline {14.4.3}Tipi Atomici}{103}{subsubsection.14.4.3}%
+\contentsline {subsubsection}{\numberline {14.4.4}Attese Condizionate}{107}{subsubsection.14.4.4}%
+\contentsline {subsubsection}{\numberline {14.4.5}Barrier}{108}{subsubsection.14.4.5}%
+\contentsline {subsection}{\numberline {14.5}Scambio di messaggi(Channel)}{110}{subsection.14.5}%
+\contentsline {subsubsection}{\numberline {14.5.1}Canali Unbounded}{110}{subsubsection.14.5.1}%
+\contentsline {subsubsection}{\numberline {14.5.2}Canali sincroni(bounded)}{111}{subsubsection.14.5.2}%
